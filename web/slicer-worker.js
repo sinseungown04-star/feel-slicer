@@ -238,7 +238,19 @@ function slice(buf, o, progress) {
   const support = new Array(L).fill(null).map(() => []);
   if (o.support === "plate" || o.support === "auto") {
     const allow = Math.max(W * 0.5, lh / Math.tan((30 * Math.PI) / 180) * 0.6);
-    const need = model.map((m, i) => (i === 0 ? [] : dropTiny(diff(m, offset(model[i - 1], allow)), 1.5)));
+    // 바로 아래 층과만 비교하면 얇게 기울어진 리브는 층마다 튀어나온 양이 너무 작아(1.5mm² 미만) 전부 버려진다.
+    // 그래서 K층 아래와도 비교해 누적된 기울기를 잡는다 (가는 잡음은 열림 연산으로 제거).
+    const K = 8;
+    const need = model.map((m, i) => {
+      if (i === 0) return [];
+      let r = dropTiny(diff(m, offset(model[i - 1], allow)), 1.5);
+      const k = Math.min(i, K);
+      if (k > 1) {
+        const slow = dropTiny(offset(offset(diff(m, offset(model[i - k], allow * k)), -0.05), 0.05), 0.2);
+        if (slow.length) r = union(r, slow);
+      }
+      return r;
+    });
     const gap = 0.35;
     let below = null;
     if (o.support === "plate") { below = []; let acc = []; for (let i = 0; i < L; i++) { acc = union(acc, model[i]); below.push(acc); } }

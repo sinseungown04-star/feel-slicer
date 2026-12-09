@@ -1,0 +1,53 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>harness-websupport</title></head>
+<body>
+<!-- 웹 간이 슬라이서 서포트 점검: 얇게 기울어진 리브에 서포트가 생기는지.
+     serve-static.ps1 -Port 8130 로 띄운 뒤 run-ui-test.ps1 -Port 8130 -Harness harness-websupport.html -->
+<script>
+const log = (t) => fetch("http://localhost:8199/", { method: "POST", mode: "no-cors", body: t }).catch(() => {});
+// 기울어진 판(리브): 바닥 (x0..x0+T, 0..Wd), 높이 H, 높이 1mm당 x로 k mm 이동
+function ribSTL(T, Wd, H, k, x0 = 0) {
+  const tris = [];
+  const P = [[x0, 0, 0], [x0 + T, 0, 0], [x0 + T, Wd, 0], [x0, Wd, 0],
+             [x0 + k * H, 0, H], [x0 + T + k * H, 0, H], [x0 + T + k * H, Wd, H], [x0 + k * H, Wd, H]];
+  const q = (a, b, c, d) => { tris.push([P[a], P[b], P[c]], [P[a], P[c], P[d]]); };
+  q(0, 3, 2, 1); q(4, 5, 6, 7); q(0, 1, 5, 4); q(1, 2, 6, 5); q(2, 3, 7, 6); q(3, 0, 4, 7);
+  const buf = new ArrayBuffer(84 + tris.length * 50), dv = new DataView(buf);
+  dv.setUint32(80, tris.length, true);
+  tris.forEach((t, i) => t.forEach((v, j) => v.forEach((c, m) => dv.setFloat32(84 + i * 50 + 12 + j * 12 + m * 4, c, true))));
+  return buf;
+}
+function run(stl, support) {
+  return new Promise((res) => {
+    const w = new Worker("/web/slicer-worker.js");
+    w.onmessage = (e) => { if (e.data.progress != null) return; w.terminate(); res(e.data); };
+    w.onerror = (e) => { w.terminate(); res({ ok: false, error: e.message }); };
+    w.postMessage({ id: 1, stl, opts: { quality: "normal", strength: "mid", support, filament: "PLA", adhesion: "none" } }, [stl]);
+  });
+}
+const supLayers = (g) => { let n = 0, cur = false, inSup = false; for (const l of g.split("\n")) {
+  if (l.startsWith(";LAYER") || l.startsWith("; CHANGE_LAYER")) { if (inSup) n++; inSup = false; }
+  if (l === "; FEATURE: Support" || l === "; FEATURE: Support interface") inSup = true; } return n + (inSup ? 1 : 0); };
+(async () => {
+  try {
+    // [이름, 두께, 폭, 높이, 기울기(mm/mm), 서포트가 필요한가]
+    const cases = [
+      ["thin rib 30deg", 1.2, 1.2, 20, 1 / Math.tan(30 * Math.PI / 180), true],
+      ["thin rib 40deg", 1.2, 1.2, 20, 1 / Math.tan(40 * Math.PI / 180), true],
+      ["wide rib 35deg", 1.2, 8, 20, 1 / Math.tan(35 * Math.PI / 180), true],
+      ["thin rib 60deg (ok without)", 1.2, 1.2, 20, 1 / Math.tan(60 * Math.PI / 180), false],
+      ["vertical rib", 1.2, 1.2, 20, 0, false],
+    ];
+    for (const [name, T, Wd, H, k, want] of cases) {
+      for (const sup of ["auto", "plate"]) {
+        const r = await run(ribSTL(T, Wd, H, k), sup);
+        const n = r.ok ? supLayers(r.gcode) : -1;
+        const pass = want ? n > 0 : n === 0;
+        log(`${pass ? "PASS" : "FAIL"} ${name} support=${sup}: layers ${r.layers} supportLayers ${n} ${r.ok ? "" : "ERR " + r.error}`);
+      }
+    }
+  } catch (e) { log("HARNESS ERROR " + e.message + " " + e.stack); }
+  log("DONE");
+})();
+</script>
+</body></html>
