@@ -1,0 +1,27 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>harness</title></head>
+<body style="margin:0">
+<!-- Screenshot of the UI-mode loading screen (apple → retro). The page's setTimeout is slowed ×60 after the
+     click so the loader stays on screen for the final screenshot (animations themselves run normally). -->
+<script>try { localStorage.setItem("easySlicer.ui", "apple"); } catch (e) {}</script>
+<iframe id="f" src="/" style="width:1380px;height:770px;border:0;display:block"></iframe>
+<script>
+const log = (t) => fetch("http://localhost:8199/", { method: "POST", mode: "no-cors", body: t }).catch(() => {});
+const f = document.getElementById("f");
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+f.onload = async () => {
+  try {
+    const w = f.contentWindow, d = f.contentDocument;
+    w.addEventListener("error", (e) => log("PAGE ERROR " + e.message + " @" + e.lineno));
+    await wait(1500);
+    const orig = w.setTimeout.bind(w);
+    w.setTimeout = (fn, ms, ...a) => orig(fn, (ms || 0) * 60, ...a);
+    d.querySelector('.ui-switch button[data-ui="retro"]').click();
+    await wait(700);
+    const L = d.querySelector(".ui-loader");
+    log("loader retro: " + (L ? L.className + " | " + L.textContent.replace(/\s+/g, " ").trim() : "none") + " | ui now " + d.documentElement.dataset.ui);
+  } catch (e) { log("HARNESS ERROR " + e.message); }
+  log("DONE");
+};
+</script>
+</body></html>

@@ -1,0 +1,71 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>harness</title></head>
+<body style="margin:0">
+<!-- motion.js 6: dock "page flip". Synthetic pointer drags of the A/B settings windows to the wall:
+     glow hint + lean while near, flip anim on dock, peel anim on undock.
+     Final screenshot = B frozen mid-flip (≈45%) so the look can be checked. -->
+<iframe id="f" src="/" style="width:1400px;height:860px;border:0;display:block"></iframe>
+<script>
+const log = (t) => fetch("http://localhost:8199/", { method: "POST", mode: "no-cors", body: t }).catch(() => {});
+const f = document.getElementById("f");
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+f.onload = async () => {
+  try {
+    const w = f.contentWindow, d = f.contentDocument, $ = (id) => d.getElementById(id);
+    w.addEventListener("error", (e) => log("PAGE ERROR " + e.message + " @" + e.lineno));
+    w.addEventListener("unhandledrejection", (e) => log("PAGE REJECT " + (e.reason && e.reason.stack)));
+    const S = () => w.__easySlicer.slots;
+    const idle = async () => { await wait(500); for (let i = 0; i < 240 && (S().A.busy || S().B.busy); i++) await wait(250); await wait(300); };
+    await wait(1500);
+    const buf = await (await fetch("/jobs/_test/cube.stl")).arrayBuffer();
+    const dt = new w.DataTransfer(); dt.items.add(new w.File([buf], "cube.stl"));
+    w.dispatchEvent(new w.DragEvent("drop", { dataTransfer: dt, bubbles: true, cancelable: true }));
+    await idle();
+    $("tabCompare").click(); await idle(); await wait(2200);
+    const hint = d.querySelector(".dock-hint");
+    const anims = (el) => el.getAnimations().map((a) => Object.keys(a.effect.getKeyframes()[0]).filter((k) => !["offset", "easing", "composite", "computedOffset"].includes(k)).join("+")).join(",") || "-";
+    const P = (type, x, y, target) => (target || w).dispatchEvent(new w.PointerEvent(type, { bubbles: true, cancelable: true, clientX: x, clientY: y, pointerId: 1, button: 0, buttons: type === "pointerup" ? 0 : 1 }));
+    // 끌기 시작 → 여러 번 움직이기 (마지막 점은 놓지 않고 멈춤)
+    const press = (id) => { const s = $("ctrl" + id).querySelector("summary").getBoundingClientRect(); const x = s.left + 110, y = s.top + 10; P("pointerdown", x, y, $("ctrl" + id).querySelector("summary")); return { x, y }; };
+    const moveTo = async (from, x, y, steps = 8) => { for (let i = 1; i <= steps; i++) { P("pointermove", from.x + (x - from.x) * i / steps, from.y + (y - from.y) * i / steps); await wait(16); } };
+    const v = $("view").getBoundingClientRect();
+
+    // 1) A를 왼쪽 벽 가까이로 → 빛 + 기울기
+    let p = press("A");
+    await moveTo(p, v.left + 112, v.top + 300); await wait(300);
+    log("1 near wall: hint shown " + !hint.hidden + " anims " + anims(hint) + " | ctrlA lean " + $("ctrlA").classList.contains("m-lean") + " transform " + w.getComputedStyle($("ctrlA")).transform.slice(0, 40));
+    log("  hint style: border " + w.getComputedStyle(hint).borderStyle + " w " + hint.offsetWidth + " bar " + w.getComputedStyle(hint, "::after").width);
+    await moveTo({ x: v.left + 112, y: v.top + 300 }, v.left + 400, v.top + 300, 4); await wait(400);
+    log("  moved away: hint hidden " + hint.hidden + " lean " + $("ctrlA").classList.contains("m-lean"));
+    await moveTo({ x: v.left + 400, y: v.top + 300 }, v.left + 112, v.top + 300, 4); await wait(60);
+    P("pointerup", v.left + 112, v.top + 300); await wait(20);
+    const fl = $("ctrlA").getAnimations().find((a) => a.effect.getKeyframes()[0].transform);
+    log("2 released: docked " + $("ctrlA").classList.contains("docked") + " flip anim " + !!fl + (fl ? " kf0 " + fl.effect.getKeyframes()[0].transform.replace(/\s+/g, " ").slice(0, 90) + " | mid " + fl.effect.getKeyframes()[1].transform.slice(-18) : "") + " origin " + $("ctrlA").style.transformOrigin);
+    await wait(800);
+    const r = $("ctrlA").getBoundingClientRect();
+    { const a = $("ctrlA").getAnimations()[0]; log("  dbg flips " + JSON.stringify(w.__mFlipLog) + " now " + Math.round(w.performance.now()) + (a ? " state " + a.playState + " t " + Math.round(a.currentTime) + " dur " + a.effect.getTiming().duration : "")); }
+    log("  after: anims " + anims($("ctrlA")) + " rect x" + Math.round(r.left) + " y" + Math.round(r.top) + " w" + Math.round(r.width) + " h" + Math.round(r.height) + " origin '" + $("ctrlA").style.transformOrigin + "' lean " + $("ctrlA").classList.contains("m-lean") + " hint hidden " + hint.hidden);
+
+    // 3) 벽에서 떼기 → 떨어져 나오는 애니메이션
+    p = press("A");
+    await moveTo(p, p.x + 260, p.y + 120, 6); await wait(20);
+    const pe = $("ctrlA").getAnimations().find((a) => a.effect.getKeyframes()[0].transform);
+    log("3 undock: docked " + $("ctrlA").classList.contains("docked") + " floating " + $("ctrlA").classList.contains("floating") + " peel anim " + !!pe);
+    P("pointerup", p.x + 260, p.y + 120); await wait(700);
+    log("  after: anims " + anims($("ctrlA")) + " docked " + $("ctrlA").classList.contains("docked"));
+
+    // 4) 오른쪽(B)도 붙이기 → 중간에 멈춰서 화면 찍기
+    p = press("B");
+    await moveTo(p, v.right - 100, v.top + 260); await wait(60);
+    log("4 B near: hint right " + hint.classList.contains("right") + " lean B " + $("ctrlB").classList.contains("m-lean") + " A lean " + $("ctrlA").classList.contains("m-lean"));
+    P("pointerup", v.right - 100, v.top + 260); await wait(10);
+    const fb = $("ctrlB").getAnimations().find((a) => a.effect.getKeyframes()[0].transform);
+    log("  B docked " + $("ctrlB").classList.contains("docked") + " flip " + !!fb);
+    if (fb) { fb.pause(); fb.currentTime = 250; }
+    $("ctrlB").querySelector(".mc-body").getAnimations().forEach((a) => { a.pause(); a.currentTime = 250; });
+    await wait(300);
+  } catch (e) { log("HARNESS ERROR " + e.message + " " + e.stack); }
+  log("DONE");
+};
+</script>
+</body></html>

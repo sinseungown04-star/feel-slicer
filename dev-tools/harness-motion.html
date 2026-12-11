@@ -1,0 +1,85 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>harness</title></head>
+<body style="margin:0">
+<!-- iOS-style motion layer (app/motion.js + motion.css): enter/exit, segment thumb, details, tab slide -->
+<iframe id="f" src="/" style="width:1400px;height:860px;border:0;display:block"></iframe>
+<script>
+const log = (t) => fetch("http://localhost:8199/", { method: "POST", mode: "no-cors", body: t }).catch(() => {});
+const f = document.getElementById("f");
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+f.onload = async () => {
+  try {
+    const w = f.contentWindow, d = f.contentDocument, $ = (id) => d.getElementById(id);
+    w.addEventListener("error", (e) => log("PAGE ERROR " + e.message + " @" + e.lineno));
+    w.addEventListener("unhandledrejection", (e) => log("PAGE REJECT " + (e.reason && e.reason.stack)));
+    const anims = (el) => el.getAnimations().length;
+    const settle = async () => { await wait(300); for (let i = 0; i < 80 && $("slice").disabled; i++) await wait(250); };
+    await wait(1500);
+    const cs = w.getComputedStyle(d.documentElement);
+    log("1 motion on: " + d.documentElement.classList.contains("motion") + " | spring " + cs.getPropertyValue("--m-snappy").slice(0, 30) + "… " + cs.getPropertyValue("--m-snappy-ms"));
+
+    const buf = await (await fetch("/jobs/_test/cube.stl")).arrayBuffer();
+    const dt = new w.DataTransfer(); dt.items.add(new w.File([buf], "cube.stl"));
+    w.dispatchEvent(new w.DragEvent("drop", { dataTransfer: dt, bubbles: true, cancelable: true }));
+    await wait(60);
+    log("2 model loaded: toolbar anims " + anims($("toolbar")) + " modelInfo anims " + anims($("modelInfo")));
+    await settle();
+
+    // 세그먼트: 품질 다른 칸 누르기 → 유령 손잡이
+    const seg = d.querySelector('#panel .seg[data-key="quality"]') || d.querySelector("#panel .seg:not(.preset)");
+    const other = [...seg.querySelectorAll("button")].find((b) => !b.classList.contains("on"));
+    other.click(); await new Promise((r) => w.requestAnimationFrame(() => w.requestAnimationFrame(r)));
+    const g = seg.querySelector(".m-thumb");
+    log("3 seg thumb: ghost " + !!g + " anim " + (g ? anims(g) : 0) + " target hides bg " + other.classList.contains("m-thumbing"));
+    await wait(700);
+    log("  after: ghost left " + !!seg.querySelector(".m-thumb") + " thumbing left " + !!seg.querySelector(".m-thumbing"));
+    await settle();
+
+    // 접기/펼치기
+    const det = $("autoBox"), sum = det.querySelector("summary");
+    const wasOpen = det.open;
+    sum.click(); await wait(30);
+    log("4 details toggle: open " + wasOpen + "→" + det.open + " height anim " + anims(det) + " clip " + det.classList.contains("m-clip"));
+    await wait(800);
+    sum.click(); await wait(30);
+    log("  back: .open reads " + det.open + " while still drawn open " + det.hasAttribute("open") + " anims " + anims(det));
+    await wait(60); sum.click(); await wait(30);
+    log("  click again mid-close: open " + det.open + " attr " + det.hasAttribute("open"));
+    await wait(800); sum.click(); await wait(30);
+    await wait(500);
+    log("  after: open " + det.open + " (=" + wasOpen + ") clip left " + det.classList.contains("m-clip"));
+
+    // 탭 전환: 미리보기 → 비교
+    $("tabPreview").click(); await wait(30);
+    const cv = d.querySelector("#view > canvas");
+    log("5 tab preview: canvas anim " + anims(cv) + " legend " + anims($("legend")) + " player " + anims($("player")) + " | toolbar.hidden " + $("toolbar").hidden + " attr " + $("toolbar").hasAttribute("hidden"));
+    await wait(400);
+    log("  toolbar attr after exit " + $("toolbar").hasAttribute("hidden"));
+    $("tabCompare").click(); await wait(30);
+    log("6 tab compare: canvas anim " + anims(cv) + " colA " + anims($("colA")) + " colB " + anims($("colB")) + " | panel.hidden " + $("panel").hidden);
+    for (let i = 0; i < 80 && /계산 중/.test($("cardB").textContent); i++) await wait(250);
+    await wait(800);
+    $("tabModel").click(); await wait(30);
+    log("7 back to model: panel anim " + anims($("panel")) + " colA.hidden " + $("colA").hidden + " still drawn " + ($("colA").getClientRects().length > 0));
+    await wait(400);
+    log("  colA drawn after exit " + ($("colA").getClientRects().length > 0) + " attr " + $("colA").hasAttribute("hidden") + " anims " + anims($("colA")));
+    await wait(1500);
+    log("  colA drawn after 1.9s " + ($("colA").getClientRects().length > 0));
+
+    // 정밀 크기 창: 열기/닫기 + 닫히는 중 다시 열기
+    $("sizeBtn").click(); await wait(30);
+    log("8 size panel open anim " + anims($("sizePanel")));
+    await wait(600);
+    $("sizeClose").click(); await wait(30);
+    log("  closing: hidden " + $("sizePanel").hidden + " attr " + $("sizePanel").hasAttribute("hidden"));
+    $("sizeBtn").click(); await wait(30);
+    log("  reopen mid-exit: hidden " + $("sizePanel").hidden + " attr " + $("sizePanel").hasAttribute("hidden"));
+    await wait(700);
+    log("  final visible " + ($("sizePanel").getClientRects().length > 0));
+    $("sizeClose").click(); await wait(400);
+    log("  closed " + $("sizePanel").hasAttribute("hidden"));
+  } catch (e) { log("HARNESS ERROR " + e.message + " " + e.stack); }
+  log("DONE");
+};
+</script>
+</body></html>

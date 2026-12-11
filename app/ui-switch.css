@@ -1,0 +1,188 @@
+/* =====================================================================
+   ui-switch.css — 머리줄 가운데 "UI 모드" 버튼 (모든 모드에서 켜져 있음)
+   모양은 모드마다 그 UI에 어울리게.
+   ===================================================================== */
+.ui-switch { display: flex; align-items: center; gap: 2px; }
+.ui-switch button { font: inherit; cursor: pointer; white-space: nowrap; }
+.ui-switch button:disabled { cursor: default; }
+
+/* ---- 모던 (애플): iOS 분할 버튼 ---- */
+html[data-ui="apple"] .ui-switch { padding: 3px; border-radius: 999px; background: rgba(120, 120, 128, .12); }
+html[data-ui="apple"] .ui-switch .uis-label { font-size: 11px; font-weight: 700; color: rgba(60, 60, 67, .55); padding: 0 6px 0 8px; letter-spacing: .04em; }
+html[data-ui="apple"] .ui-switch button {
+  position: relative; border: 0; background: transparent; color: var(--text);
+  height: 28px; padding: 0 12px; border-radius: 999px; font-size: 12.5px; font-weight: 600;
+}
+html[data-ui="apple"] .ui-switch button.on { background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .12), 0 0 0 .5px rgba(0, 0, 0, .04); }
+html[data-ui="apple"] .ui-switch button:hover:not(.on):not(:disabled) { background: rgba(255, 255, 255, .55); }
+html[data-ui="apple"] .ui-switch button:disabled { color: rgba(60, 60, 67, .35); font-weight: 400; }
+
+/* ---- 2000s 클래식: 도구 막대 단추 ---- */
+html[data-ui="retro"] .ui-switch { gap: 3px; }
+html[data-ui="retro"] .ui-switch .uis-label { color: #fff; font-weight: 700; padding-right: 4px; text-shadow: 1px 1px 0 rgba(0, 0, 0, .35); }
+html[data-ui="retro"] .ui-switch button {
+  height: 23px; padding: 0 10px; font-size: 12px; color: #000;
+  border: 1px solid #003c74; border-radius: 3px;
+  background: linear-gradient(#fff, #ecebe6 85%, #d6d0c5);
+}
+html[data-ui="retro"] .ui-switch button:hover:not(:disabled) { box-shadow: inset 0 0 0 2px #f9b33c; }
+html[data-ui="retro"] .ui-switch button.on { background: linear-gradient(#e3e1d7, #f2f1ec); box-shadow: inset 1px 1px 2px rgba(0, 0, 0, .35); font-weight: 700; }
+html[data-ui="retro"] .ui-switch button:disabled { color: #aca899; border-color: #c9c7ba; background: #f4f3ee; }
+
+/* =====================================================================
+   UI 모드를 바꿀 때 잠깐 나오는 로딩 화면 (ui-switch.js가 만들고 지움)
+   어느 모드 파일이 켜져 있든 똑같이 보이도록 여기서 모양을 전부 정함.
+   ===================================================================== */
+.ui-loader { position: fixed; inset: 0; z-index: 9999; display: flex; align-items: center; justify-content: center; cursor: progress; }
+
+/* ---- 모던: 흰 화면 + 앱 아이콘 + 얇은 파란 막대 ---- */
+.ui-loader.ul-apple {
+  background: #fbfbfd; color: #1d1d1f; opacity: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Malgun Gothic", system-ui, sans-serif;
+}
+.ul-apple .ul-card { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.ul-apple .ul-icon {
+  position: relative; width: 88px; height: 88px; border-radius: 22px; margin-bottom: 8px;
+  background: linear-gradient(180deg, #2c8dff, #0a6ae6);
+  box-shadow: inset 0 0 0 .5px rgba(0, 0, 0, .12), 0 14px 34px rgba(0, 113, 227, .28), 0 3px 8px rgba(0, 0, 0, .10);
+}
+.ul-apple .ul-icon::before {                  /* 슬라이스 층 무늬 (머리줄 앱 아이콘을 크게) */
+  content: ""; position: absolute; left: 21px; top: 22px; width: 46px; height: 7.5px; border-radius: 6px; background: #fff;
+  box-shadow: 4px 13px 0 -.3px rgba(255,255,255,.9), 0 26.5px 0 rgba(255,255,255,.78), 4px 40px 0 -.3px rgba(255,255,255,.62);
+}
+.ul-apple .ul-name { font-size: 24px; font-weight: 700; letter-spacing: -0.02em; }
+.ul-apple .ul-sub { font-size: 13px; color: rgba(60, 60, 67, .6); }
+.ul-apple .ul-bar { width: 160px; height: 4px; margin-top: 10px; border-radius: 2px; background: rgba(120, 120, 128, .18); overflow: hidden; }
+.ul-apple .ul-bar i { display: block; height: 100%; width: 0; border-radius: 2px; background: #0071e3; }
+
+/* ---- 2000s 클래식: 파란 바탕 + "불러오는 중" 창 + 초록 블록 막대 ---- */
+.ui-loader.ul-retro { background: #3a6ea5; font: 12px Tahoma, "Dotum", "돋움", "Gulim", sans-serif; color: #000; }
+.ul-retro .ul-win {
+  width: 380px; background: #ece9d8; border: 3px solid #0054e3; border-top: 0; border-radius: 8px 8px 0 0;
+  box-shadow: 3px 4px 10px rgba(0, 0, 0, .45);
+}
+.ul-retro .ul-title {
+  display: flex; align-items: center; gap: 6px; height: 26px; margin: 0 -3px; padding: 0 8px; border-radius: 7px 7px 0 0;
+  background: linear-gradient(180deg, #0a5fe8 0%, #3d8cf7 7%, #0b5ee6 22%, #0055e5 50%, #004bd8 85%, #0042c6 100%);
+  color: #fff; font: 700 12.5px "Trebuchet MS", Tahoma, "Dotum", sans-serif; text-shadow: 1px 1px 0 #0f1a7a;
+}
+.ul-retro .ul-ticon {
+  width: 15px; height: 15px; border-radius: 2px; background: linear-gradient(135deg, #ffe680, #f7a51e); border: 1px solid #a05a00;
+}
+.ul-retro .ul-body { padding: 16px 16px 14px; }
+.ul-retro .ul-row { display: flex; gap: 12px; align-items: center; margin-bottom: 14px; }
+.ul-retro .ul-big { width: 40px; height: 40px; flex-shrink: 0; background: center / contain no-repeat; }
+.ul-retro .ul-step { color: #4d4a3f; margin-top: 4px; }
+.ul-retro .ul-prog { height: 16px; padding: 2px; border: 1px solid #686868; border-radius: 3px; background: #fff; box-shadow: inset 1px 1px 0 #d6d3c6; }
+.ul-retro .ul-prog i {
+  display: block; height: 100%; width: 0;
+  background: repeating-linear-gradient(90deg, #3fd13f 0 8px, #2db82d 8px 9px, transparent 9px 11px);
+}
+
+/* =====================================================================
+   UI 버전 3 "Cyber": 네온 색 (한 가지 색 테마). html[data-cy] 로 고름.
+   로딩 화면·cyber.css·3D 색(--scene-*)이 모두 이 변수를 씀. (항상 켜진 파일이라 여기 둠)
+   ===================================================================== */
+html[data-cy="orange"] { --cy: #ff7a1a; --cy-rgb: 255, 122, 26;  --cy-hi: #ffb27a; --cy-deep: #7a3200; }
+html[data-cy="red"]    { --cy: #ff2d55; --cy-rgb: 255, 45, 85;   --cy-hi: #ff8ea3; --cy-deep: #7a0a22; }
+html[data-cy="green"]  { --cy: #1eff8e; --cy-rgb: 30, 255, 142;  --cy-hi: #a2ffcf; --cy-deep: #06683a; }
+html[data-cy="blue"]   { --cy: #1fb6ff; --cy-rgb: 31, 182, 255;  --cy-hi: #a0dcff; --cy-deep: #064a6e; }
+html[data-cy="purple"] { --cy: #b55cff; --cy-rgb: 181, 92, 255;  --cy-hi: #dcb3ff; --cy-deep: #4a1a78; }
+
+/* 네온 색 고르기 (사이버 모드에서만 보임) */
+.cy-colors { display: none; }
+html[data-ui="cyber"] .cy-colors { display: flex; align-items: center; gap: 7px; padding: 0 4px; }
+.cy-colors button {
+  width: 13px; height: 13px; padding: 0; border: 0; cursor: pointer; transform: rotate(45deg);
+  background: var(--sw); box-shadow: 0 0 0 1px rgba(255, 255, 255, .12); transition: transform .12s, box-shadow .12s;
+}
+.cy-colors button[data-cy="orange"] { --sw: #ff7a1a; } .cy-colors button[data-cy="red"] { --sw: #ff2d55; }
+.cy-colors button[data-cy="green"] { --sw: #1eff8e; } .cy-colors button[data-cy="blue"] { --sw: #1fb6ff; }
+.cy-colors button[data-cy="purple"] { --sw: #b55cff; }
+.cy-colors button:hover { transform: rotate(45deg) scale(1.2); }
+.cy-colors button.on { transform: rotate(45deg) scale(1.15); box-shadow: 0 0 0 2px #07080b, 0 0 0 3px var(--sw), 0 0 12px var(--sw); }
+
+/* ---- Cyber: 모드 버튼 = 비스듬한 네온 칸 ---- */
+html[data-ui="cyber"] .ui-switch { gap: 4px; }
+html[data-ui="cyber"] .ui-switch .uis-label { font: 700 10px/1 Bahnschrift, "Segoe UI", sans-serif; letter-spacing: .2em; color: rgba(var(--cy-rgb), .7); padding-right: 4px; }
+html[data-ui="cyber"] .ui-switch button {
+  height: 24px; padding: 0 14px; border: 0; color: #c9ced8; background: rgba(255, 255, 255, .05);
+  font: 600 11.5px/1 Bahnschrift, "Segoe UI", "Malgun Gothic", sans-serif; letter-spacing: .08em; text-transform: uppercase;
+  clip-path: polygon(7px 0, 100% 0, calc(100% - 7px) 100%, 0 100%);
+}
+html[data-ui="cyber"] .ui-switch button:hover:not(.on) { background: rgba(var(--cy-rgb), .18); color: #fff; }
+html[data-ui="cyber"] .ui-switch button.on { background: var(--cy); color: #07080b; }
+
+/* =====================================================================
+   Cyber 로딩 화면: 검은 바탕 + 육각 문양 + 비스듬한 네온 띠 + 글리치 조각
+   ===================================================================== */
+.ui-loader.ul-cyber {
+  background: #050608; color: #fff; overflow: hidden; opacity: 0;
+  font-family: Bahnschrift, "Segoe UI", "Malgun Gothic", sans-serif;
+}
+.ul-cyber::before {                                   /* 주사선 */
+  content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 3;
+  background: repeating-linear-gradient(0deg, rgba(255, 255, 255, .035) 0 1px, transparent 1px 3px);
+}
+.ul-cyber::after {                                    /* 가장자리 어둡게 + 아래쪽 옅은 네온 빛 */
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(ellipse at 50% 55%, rgba(var(--cy-rgb), .10), transparent 55%), radial-gradient(ellipse at center, transparent 50%, rgba(0, 0, 0, .7));
+}
+.ul-cyber .cl-stage { position: relative; width: 560px; height: 260px; display: grid; place-items: center; }
+.ul-cyber .cl-emblem { position: absolute; width: 230px; height: 230px; opacity: 0; filter: drop-shadow(0 0 14px rgba(var(--cy-rgb), .45)); }
+.ul-cyber .cl-emblem .e1 { fill: none; stroke: rgba(var(--cy-rgb), .55); stroke-width: 6; }
+.ul-cyber .cl-emblem .e2 { fill: rgba(var(--cy-rgb), .06); stroke: rgba(var(--cy-rgb), .9); stroke-width: 2; stroke-dasharray: 14 6; }
+.ul-cyber .cl-emblem .e3 { stroke: var(--cy-hi); stroke-width: 3; }
+.ul-cyber .cl-emblem .e4 rect { fill: rgba(var(--cy-rgb), .35); }
+.ul-cyber .cl-banner {
+  position: relative; z-index: 2; display: grid; place-items: center; min-width: 380px; height: 54px; padding: 0 40px;
+  opacity: 0; transform: skewX(-18deg);
+}
+.ul-cyber .cl-band {                                  /* 띠: 네온 채움 + 밝은 위 테두리 + 옆 꼬리 */
+  position: absolute; inset: 0; background: linear-gradient(180deg, var(--cy-hi) 0 2px, var(--cy) 2px, var(--cy) 78%, var(--cy-deep));
+  box-shadow: 0 0 22px rgba(var(--cy-rgb), .55), 0 0 2px #fff;
+}
+.ul-cyber .cl-band::before, .ul-cyber .cl-band::after {
+  content: ""; position: absolute; top: 9px; bottom: 9px; width: 70px; background: var(--cy); opacity: .55;
+}
+.ul-cyber .cl-band::before { right: calc(100% + 10px); }
+.ul-cyber .cl-band::after { left: calc(100% + 10px); width: 120px; opacity: .3; }
+.ul-cyber .cl-text {
+  position: relative; transform: skewX(18deg); white-space: pre; color: #fff;
+  font: 700 25px/1 "Malgun Gothic", "Apple SD Gothic Neo", sans-serif; letter-spacing: .06em;
+  text-shadow: 0 0 6px rgba(255, 255, 255, .7), 2px 0 0 rgba(0, 0, 0, .25);
+}
+.ul-cyber .cl-slice {                                 /* 찢어진 조각 (tear()가 위치·모양을 바꿈) */
+  position: absolute; z-index: 2; left: 50%; top: 50%; width: 460px; height: 54px; margin: -27px 0 0 -230px;
+  background: var(--cy); opacity: 0; transform: skewX(-18deg); mix-blend-mode: screen;
+}
+.ul-cyber .cl-slice.s2 { background: #fff; height: 8px; margin-top: -4px; width: 520px; margin-left: -260px; }
+.ul-cyber .cl-slice.s3 { background: #07080b; width: 300px; margin-left: -120px; mix-blend-mode: normal; }
+.ul-cyber .cl-meta {
+  position: absolute; z-index: 2; left: 90px; right: 90px; bottom: 34px; display: flex; justify-content: space-between;
+  font: 600 11px/1 Consolas, "Cascadia Mono", monospace; letter-spacing: .18em; color: rgba(var(--cy-rgb), .85);
+}
+
+/* ---- Cyber: 네온 색을 바꾸는 순간의 효과 (ui-switch.js colorBurst, 약 1초 뒤 지워짐) ---- */
+.cy-burst { position: fixed; inset: 0; z-index: 9000; pointer-events: none; overflow: hidden; }
+.cy-burst .cb-edge {                                  /* 화면 가장자리에 새 색 빛 */
+  position: absolute; inset: 0; opacity: 0;
+  box-shadow: inset 0 0 0 3px rgba(var(--cy-rgb), .8), inset 0 0 60px rgba(var(--cy-rgb), .6), inset 0 0 240px rgba(var(--cy-rgb), .3);
+}
+.cy-burst svg { position: absolute; inset: 0; overflow: visible; }
+.cy-burst polyline { fill: none; stroke-linejoin: miter; stroke-linecap: square; }
+.cy-burst .cb-wide { stroke: rgba(var(--cy-rgb), .38); stroke-width: 7; filter: blur(3px); }
+.cy-burst .cb-line { stroke: var(--cy-hi); stroke-width: 1.8; filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 6px var(--cy)) drop-shadow(0 0 12px var(--cy)); }
+.cy-burst .cb-bar {
+  position: absolute; left: 0; right: 0; height: 4px; opacity: 0;
+  background: linear-gradient(90deg, transparent, var(--cy) 15%, var(--cy-hi) 50%, var(--cy) 85%, transparent);
+  box-shadow: 0 0 12px var(--cy); mix-blend-mode: screen;
+}
+.cy-burst .cb-tear {                                  /* 찢긴 틈: 검은 띠 + 위 네온/아래 흰 줄 + 어긋난 세로 무늬 */
+  position: absolute; left: -6%; right: -6%; height: 6px; opacity: 0;
+  background: linear-gradient(var(--cy), var(--cy)) top / 100% 1px no-repeat,
+              linear-gradient(rgba(255, 255, 255, .7), rgba(255, 255, 255, .7)) bottom / 100% 1px no-repeat,
+              repeating-linear-gradient(90deg, rgba(var(--cy-rgb), .35) 0 2px, transparent 2px 11px, rgba(255, 255, 255, .12) 11px 12px, transparent 12px 23px),
+              #040507;
+  box-shadow: 0 0 10px rgba(var(--cy-rgb), .5);
+}

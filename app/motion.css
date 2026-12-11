@@ -1,0 +1,57 @@
+/* =====================================================================
+   motion.css — iOS 느낌 모션 (UI 버전 1: 애플 강화판)
+   스프링 곡선(--m-snappy 등)은 motion.js가 계산해서 넣는다.
+   html.motion 클래스가 있을 때만 적용 (motion.js가 꺼지면 원래대로).
+   ===================================================================== */
+
+/* 버튼: 누르면 빠르게 쏙 들어가고, 놓으면 스프링으로 통 튀어나옴 */
+html.motion button, html.motion .btn,
+html.motion #panel .seg:not(.preset) button, html.motion .mc-seg button, html.motion .mc-tabs button {
+  transition: transform var(--m-bouncy-ms) var(--m-bouncy),
+              background-color .2s ease, border-color .2s ease, color .2s ease, box-shadow .2s ease;
+}
+html.motion button:active:not(:disabled), html.motion .btn:active:not(:disabled) {
+  transform: scale(.94);
+  transition-duration: .08s, .2s, .2s, .2s, .2s;
+  transition-timing-function: ease-out, ease, ease, ease, ease;
+}
+/* 분할 버튼 칸은 덜 줄어들게 (줄 전체가 흔들려 보이지 않도록) */
+html.motion .seg button:active:not(:disabled), html.motion .mc-seg button:active:not(:disabled),
+html.motion .mc-tabs button:active:not(:disabled), html.motion .tabs button:active:not(:disabled) { transform: scale(.97); }
+
+/* 세그먼트 선택 표시: 움직이는 유령 손잡이 + 새로 고른 칸은 잠깐 배경을 비움 */
+.m-seg-rel { position: relative; }   /* 원래 위치 지정이 없던 묶음만 */
+.m-seg-host > .m-thumb { position: absolute; z-index: 0; pointer-events: none; margin: 0; }
+.m-seg-host > button { position: relative; z-index: 1; }
+html.motion .m-seg-host > button.m-thumbing {
+  background: transparent !important; box-shadow: none !important; border-color: transparent !important;
+  transition: none;
+}
+/* 구분선(::before)이 유령 손잡이 위로 비치지 않게 */
+.m-seg-host > button.m-thumbing::before, .m-seg-host > button.m-thumbing + button::before { opacity: 0; }
+
+/* 접기/펼치기 중에는 내용이 밖으로 삐져나오지 않게 */
+details.m-clip { overflow: hidden; }
+
+/* 탭 화면 전환 중 3D 화면이 패널 밖으로 비치지 않게 */
+html.motion #view { overflow: clip; }
+
+/* ---- 설정 창 벽에 붙이기 ----
+   점선 상자 대신: 벽을 따라 은은하게 번지는 빛 + 벽에 붙은 얇은 빛 막대 */
+html.motion .dock-hint {
+  border: 0; border-radius: 0; width: 180px;
+  background: linear-gradient(to right, rgba(0, 113, 227, .16), rgba(0, 113, 227, 0));
+}
+html.motion .dock-hint.right { background: linear-gradient(to left, rgba(0, 113, 227, .16), rgba(0, 113, 227, 0)); }
+html.motion .dock-hint.slot-b { background: linear-gradient(to left, rgba(142, 91, 216, .16), rgba(142, 91, 216, 0)); }
+html.motion .dock-hint::after {
+  content: ""; position: absolute; top: 14px; bottom: 14px; left: 4px; width: 4px; border-radius: 4px;
+  background: var(--focus); box-shadow: 0 0 14px 2px rgba(0, 113, 227, .45);
+}
+html.motion .dock-hint.right::after { left: auto; right: 4px; }
+html.motion .dock-hint.slot-b::after { background: var(--slot-b); box-shadow: 0 0 14px 2px rgba(142, 91, 216, .45); }
+
+/* 벽 가까이 끌고 오면 창이 벽 쪽 모서리를 경첩 삼아 살짝 기울어짐 (자석에 끌리는 느낌) */
+html.motion .mini-ctrl.floating { transition: transform var(--m-snappy-ms) var(--m-snappy); }
+html.motion .mini-ctrl.floating.m-lean { transform: perspective(1400px) rotateY(10deg) scale(.985); transform-origin: 0 50%; }
+html.motion .mini-ctrl.floating.slot-b.m-lean { transform: perspective(1400px) rotateY(-10deg) scale(.985); transform-origin: 100% 50%; }

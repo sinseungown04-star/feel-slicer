@@ -1,0 +1,308 @@
+/* =====================================================================
+   retro.css — UI 버전 2: "2000s 클래식" (2000년대 데스크톱 OS 느낌, 초안)
+   베이지 창 바탕, 파란 그라데이션 제목 막대, 입체 단추, 작업 창 스타일 접는 칸,
+   초록 블록 진행 막대, 클래식 스크롤 막대. 움직임(스프링)은 없음.
+   그 시절 분위기만 직접 재현 — 실제 OS의 로고·시작 단추·배경 사진·아이콘 파일은 쓰지 않음.
+   ui-switch.js가 이 모드일 때만 켬. 버전 1 파일(motion/apple-ui)은 이때 꺼짐.
+   ===================================================================== */
+:root[data-ui="retro"] {
+  --x-face: #ece9d8;            /* 창 바탕 (베이지) */
+  --x-edge: #aca899;            /* 창 테두리 회갈색 */
+  --x-group: #d0d0bf;           /* 묶음 상자 테두리 */
+  --x-blue: #0054e3;            /* 창 테두리 파랑 */
+  --x-title: linear-gradient(180deg, #0a5fe8 0%, #3d8cf7 7%, #0b5ee6 22%, #0055e5 50%, #004bd8 85%, #0042c6 100%);
+  --x-title-off: linear-gradient(180deg, #7b9de6 0%, #a5bff2 7%, #7b9be3 40%, #6d8fde 100%);
+  --x-btn: linear-gradient(180deg, #ffffff 0%, #f4f3ee 45%, #e8e5da 80%, #d6d0c5 100%);
+  --x-btn-down: linear-gradient(180deg, #e2e0d6 0%, #ebe9e1 50%, #f2f1ec 100%);
+  --x-hot: inset 0 2px 0 #ffe7a2, inset 0 -2px 0 #f6b33c, inset 2px 0 0 #fbd27a, inset -2px 0 0 #fbd27a;
+  --x-font: Tahoma, "Dotum", "돋움", "Gulim", "굴림", "Malgun Gothic", sans-serif;
+  --x-title-font: "Trebuchet MS", Tahoma, "Dotum", "돋움", sans-serif;
+  --x-ink: #000;
+  --x-link: #0046d5;
+  /* style.css 변수도 그 시절 색으로 */
+  --text: #000; --muted: #6f6b5e; --accent: #0046d5; --focus: #316ac5; --line: #aca899; --panel: #fff;
+  --bg: var(--x-face); --view: #3a6ea5; --seg: var(--x-face);
+}
+[data-ui="retro"] body { font-family: var(--x-font); font-size: 12px; letter-spacing: 0; background: var(--x-face); color: #000; -webkit-font-smoothing: auto; }
+[data-ui="retro"] * { scrollbar-width: auto; scrollbar-color: auto; }
+[data-ui="retro"] ::selection { background: #316ac5; color: #fff; }
+
+/* ---------- 클래식 스크롤 막대 ---------- */
+[data-ui="retro"] ::-webkit-scrollbar { width: 17px; height: 17px; }
+[data-ui="retro"] ::-webkit-scrollbar-track { background: #f4f3ee; border-left: 1px solid #e3e1d6; }
+[data-ui="retro"] ::-webkit-scrollbar-thumb {
+  background: linear-gradient(90deg, #c8d6fb, #b6c9f9 50%, #a9bef5); border: 1px solid #fff; outline: 1px solid #98b1e9;
+  outline-offset: -1px; border-radius: 3px;
+}
+[data-ui="retro"] ::-webkit-scrollbar-button { display: none; }
+
+/* ================= 제목 막대 (머리줄) ================= */
+[data-ui="retro"] header {
+  height: 34px; padding: 0 8px 0 10px; background: var(--x-title); border-bottom: 1px solid #00309c;
+  backdrop-filter: none; -webkit-backdrop-filter: none; color: #fff;
+}
+[data-ui="retro"] header .brand {
+  display: flex; align-items: center; gap: 7px; font-family: var(--x-title-font); font-size: 14px; font-weight: 700;
+  letter-spacing: 0; text-shadow: 1px 1px 0 #0f1a7a;
+}
+[data-ui="retro"] header .brand span { color: #dfe9ff; font-size: 12px; font-weight: 400; margin-left: 0; }
+[data-ui="retro"] .app-ic {                                     /* 작은 창 아이콘: 층 무늬 상자 */
+  display: inline-block; position: relative; width: 18px; height: 18px; border-radius: 2px;
+  background: linear-gradient(135deg, #ffe680, #f7a51e); border: 1px solid #a05a00; box-shadow: 1px 1px 0 rgba(0,0,0,.35);
+}
+[data-ui="retro"] .app-ic::before {
+  content: ""; position: absolute; left: 3px; top: 3px; width: 10px; height: 2px; background: #7a3b00;
+  box-shadow: 0 4px 0 #7a3b00, 0 8px 0 #7a3b00;
+}
+[data-ui="retro"] .head-actions { gap: 4px; }
+[data-ui="retro"] .hb-group { display: flex; gap: 3px; background: none; padding: 0; }
+[data-ui="retro"] header .btn, [data-ui="retro"] header label.btn {
+  display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 9px;
+  font-family: var(--x-font); font-size: 12px; font-weight: 400; color: #000;
+  border: 1px solid #003c74; border-radius: 3px; background: var(--x-btn); box-shadow: none; transform: none;
+}
+[data-ui="retro"] header .btn .ic { width: 15px; height: 15px; color: #1a5ed1; }
+[data-ui="retro"] header .btn:hover:not(:disabled) { box-shadow: var(--x-hot); background: var(--x-btn); }
+[data-ui="retro"] header .btn:disabled { color: #aca899; border-color: #c9c7ba; background: #f4f3ee; }
+[data-ui="retro"] header .btn:disabled .ic { color: #aca899; }
+[data-ui="retro"] header .lbl { position: static; width: auto; height: auto; overflow: visible; clip: auto; }
+
+/* ================= 단추 공통 (그 시절 입체 단추) ================= */
+[data-ui="retro"] main button, [data-ui="retro"] main .btn {
+  font-family: var(--x-font) !important; font-size: 12px !important; font-weight: 400 !important; letter-spacing: 0 !important;
+  color: #000 !important; border: 1px solid #003c74 !important; border-radius: 3px !important;
+  background: var(--x-btn) !important; box-shadow: none !important; transform: none !important; transition: none !important;
+}
+[data-ui="retro"] main button:hover:not(:disabled), [data-ui="retro"] main .btn:hover:not(:disabled) { box-shadow: var(--x-hot) !important; }
+[data-ui="retro"] main button.on, [data-ui="retro"] main button:active:not(:disabled) {
+  background: var(--x-btn-down) !important; box-shadow: inset 1px 1px 3px rgba(0, 0, 0, .32) !important; font-weight: 700 !important;
+}
+[data-ui="retro"] main button:disabled, [data-ui="retro"] main .btn:disabled {
+  color: #aca899 !important; border-color: #c9c7ba !important; background: #f4f3ee !important;
+}
+[data-ui="retro"] main button::before { display: none !important; }            /* iOS식 칸 구분선 없앰 */
+/* 기본 동작 단추(저장 등): 파란 안쪽 테두리 */
+[data-ui="retro"] main .btn.primary { box-shadow: inset 0 0 0 1px #7da2ce, inset 0 0 0 2px #cfe0f6 !important; font-weight: 700 !important; }
+[data-ui="retro"] main .btn.primary:hover:not(:disabled) { box-shadow: var(--x-hot) !important; }
+/* 분할 버튼 묶음: 회색 받침 없이 단추가 나란히 */
+[data-ui="retro"] .seg, [data-ui="retro"] .mc-seg, [data-ui="retro"] .mc-tabs, [data-ui="retro"] .sp-unit,
+[data-ui="retro"] .sp-mode, [data-ui="retro"] .tb-group, [data-ui="retro"] .mc-presets, [data-ui="retro"] .rec-btns {
+  background: transparent !important; box-shadow: none !important; border: 0 !important; padding: 0 !important; gap: 3px !important;
+  backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
+}
+
+/* 입력칸 */
+[data-ui="retro"] input[type="number"], [data-ui="retro"] input[type="text"], [data-ui="retro"] input[type="search"],
+[data-ui="retro"] textarea, [data-ui="retro"] select {
+  font-family: var(--x-font) !important; font-size: 12px !important; font-weight: 400 !important; color: #000 !important;
+  border: 1px solid #7f9db9 !important; border-radius: 0 !important; background: #fff !important; box-shadow: none !important;
+}
+[data-ui="retro"] input[type="checkbox"], [data-ui="retro"] input[type="radio"] { accent-color: #21a121; }
+[data-ui="retro"] input[type="range"] { accent-color: #3c7fb1; }
+
+/* ================= 오른쪽 설정 패널 = 창 안쪽 ================= */
+[data-ui="retro"] #panel { background: var(--x-face); border-left: 1px solid var(--x-edge); padding: 10px 10px 24px; font-size: 12px; }
+[data-ui="retro"] #panel h3 { font-size: 12px; font-weight: 700; color: var(--x-link); letter-spacing: 0; }
+[data-ui="retro"] #panel h3[data-val]::after { color: #4d4a3f; font-weight: 400; }
+[data-ui="retro"] #panel .inset, [data-ui="retro"] #panel .result {
+  background: transparent; border: 1px solid var(--x-group); border-radius: 4px; box-shadow: none; padding: 8px 9px;
+}
+[data-ui="retro"] #panel .group { margin-bottom: 8px; }
+[data-ui="retro"] #panel .seg button { padding: 4px 4px !important; min-height: 24px; }
+[data-ui="retro"] #panel .seg button small { color: #6f6b5e !important; font-weight: 400 !important; }
+[data-ui="retro"] .tip { background: #ffffe1; color: #000; border: 1px solid #000; border-radius: 0; }
+/* 간단/상세 고르기 = 탭 */
+[data-ui="retro"] #setMode { border-bottom: 1px solid #919b9c !important; gap: 2px !important; margin-bottom: 10px; }
+[data-ui="retro"] #setMode button {
+  border-color: #919b9c !important; border-bottom: 0 !important; border-radius: 3px 3px 0 0 !important;
+  background: linear-gradient(#fff, #ecebe5) !important; margin-bottom: -1px;
+}
+[data-ui="retro"] #setMode button.on { background: #fcfcfe !important; box-shadow: inset 0 3px 0 #ffc83c !important; padding-bottom: 6px !important; }
+/* 손쉬운 사용: 아이콘 타일 */
+[data-ui="retro"] .pi { border-radius: 3px !important; box-shadow: 1px 1px 0 rgba(0, 0, 0, .3) !important; }
+/* 접는 칸 (말로 설정하기, 상세 설정 묶음) = 작업 창 머리 */
+[data-ui="retro"] #panel details.more, [data-ui="retro"] .adv-sec {
+  background: #fff; border: 1px solid #fff; outline: 1px solid #c6d3f7; border-radius: 4px 4px 0 0; box-shadow: none; padding: 0 0 6px;
+}
+[data-ui="retro"] #panel details.more > summary, [data-ui="retro"] .adv-sec > summary {
+  background: linear-gradient(90deg, #ffffff, #c6d3f7); color: #215dc6; font-weight: 700; padding: 6px 8px;
+  border-radius: 4px 4px 0 0; font-size: 12px;
+}
+[data-ui="retro"] #panel details.more > summary:hover, [data-ui="retro"] .adv-sec > summary:hover { color: #428eff; }
+[data-ui="retro"] #panel details.more > :not(summary) { margin-left: 8px; margin-right: 8px; }
+[data-ui="retro"] .chips button { border-radius: 3px !important; padding: 2px 7px !important; }
+[data-ui="retro"] .auto-result, [data-ui="retro"] .adv-note {
+  background: #ffffe1 !important; border: 1px solid #000 !important; border-radius: 0 !important; box-shadow: none !important; color: #000;
+}
+[data-ui="retro"] #result dl { font-size: 12px; }
+[data-ui="retro"] #result dd { font-weight: 700; }
+[data-ui="retro"] #slice.big { height: 34px; font-size: 13px !important; }
+[data-ui="retro"] .status { color: #000; }
+[data-ui="retro"] .howto { color: #4d4a3f; }
+
+/* ================= 3D 화면 위의 창들 = 제목 막대가 있는 작은 창 ================= */
+[data-ui="retro"] .model-info, [data-ui="retro"] .ask, [data-ui="retro"] .legend, [data-ui="retro"] .size-panel,
+[data-ui="retro"] .mini-ctrl, [data-ui="retro"] .card, [data-ui="retro"] .player, [data-ui="retro"] .rec-msg {
+  background: var(--x-face) !important; border: 3px solid var(--x-blue) !important; border-top-width: 0 !important;
+  border-radius: 8px 8px 0 0 !important; box-shadow: 2px 3px 6px rgba(0, 0, 0, .4) !important; color: #000;
+  backdrop-filter: none !important; -webkit-backdrop-filter: none !important; font-family: var(--x-font);
+}
+/* 제목 글자를 ::before로 붙이는 창 */
+[data-ui="retro"] .model-info, [data-ui="retro"] .ask { padding-top: 32px !important; position: absolute; }
+[data-ui="retro"] .model-info::before, [data-ui="retro"] .ask::before {
+  content: "모델 정보"; position: absolute; left: -3px; right: -3px; top: 0; height: 24px; padding: 0 8px;
+  display: flex; align-items: center; background: var(--x-title); border-radius: 7px 7px 0 0;
+  color: #fff; font: 700 12px var(--x-title-font); text-shadow: 1px 1px 0 #0f1a7a;
+}
+[data-ui="retro"] .ask::before { content: "Easy Slicer - 경고"; }
+[data-ui="retro"] .model-info { font-size: 12px; line-height: 1.6; padding: 32px 12px 8px !important; }
+[data-ui="retro"] .model-info b { font-size: 12px; }
+/* 접는 창(경로 종류, 설정 바꾸기)은 제목줄이 곧 제목 막대 */
+[data-ui="retro"] .legend > summary, [data-ui="retro"] .mini-ctrl > summary {
+  margin: 0 -3px 8px !important; padding: 4px 8px !important; min-height: 24px; border-radius: 7px 7px 0 0 !important;
+  background: var(--x-title) !important; color: #fff !important; font: 700 12px var(--x-title-font) !important;
+  text-shadow: 1px 1px 0 #0f1a7a; letter-spacing: 0 !important;
+}
+[data-ui="retro"] .legend { padding: 0 10px 8px !important; }
+[data-ui="retro"] .legend:not([open]) { border-bottom-width: 3px !important; }
+[data-ui="retro"] .mini-ctrl { padding: 0 8px 8px !important; }
+[data-ui="retro"] .mini-ctrl > summary .mc-risk { background: #fff !important; color: #000 !important; border-radius: 0 !important; text-shadow: none; }
+[data-ui="retro"] .mini-ctrl .mc-body * { font-family: var(--x-font); }
+[data-ui="retro"] .mini-ctrl .mc-h { color: var(--x-link) !important; font-weight: 700 !important; }
+[data-ui="retro"] .mini-ctrl .mc-row, [data-ui="retro"] .mini-ctrl .mc-presets, [data-ui="retro"] .mini-ctrl .mc-save-card {
+  background: transparent !important; box-shadow: none !important; border-radius: 0 !important;
+}
+[data-ui="retro"] .mini-ctrl.docked { border-radius: 0 !important; border-top-width: 0 !important; }
+[data-ui="retro"] .card { border-top-width: 3px !important; border-radius: 4px !important; }
+[data-ui="retro"] .card .bar, [data-ui="retro"] .stat .bar { border-radius: 0 !important; }
+[data-ui="retro"] .dock-hint { background: rgba(255, 255, 255, .25); border: 2px dotted #fff; border-radius: 0; }
+
+/* 정밀 크기: 머리 줄을 제목 막대로 */
+[data-ui="retro"] .size-panel { padding: 0 10px 10px !important; font-size: 12px; }
+[data-ui="retro"] .sp-head {
+  margin: 0 -13px 10px; padding: 3px 4px 3px 10px; background: var(--x-title); border-radius: 7px 7px 0 0;
+  color: #fff; text-shadow: 1px 1px 0 #0f1a7a;
+}
+[data-ui="retro"] .sp-head b { font: 700 12px var(--x-title-font); }
+[data-ui="retro"] .sp-unit button { height: 20px; padding: 0 8px !important; }
+[data-ui="retro"] .sp-close {                                       /* 빨간 닫기 단추 */
+  width: 21px; height: 21px; padding: 0 !important; display: inline-flex; align-items: center; justify-content: center;
+  background: linear-gradient(#e97b5a, #d6452a 55%, #c2351d) !important; border: 1px solid #fff !important; border-radius: 3px !important;
+  color: #fff !important;
+}
+[data-ui="retro"] .sp-close .ic { width: 13px; height: 13px; stroke-width: 3; }
+[data-ui="retro"] .sp-row input { height: 22px; font-size: 13px !important; }
+
+/* 경고 창: 노란 삼각형 + 단추 오른쪽 정렬 */
+[data-ui="retro"] .ask { padding: 32px 12px 10px !important; font-size: 12px; line-height: 1.5; }
+[data-ui="retro"] .ask .warn-ic { color: #000; fill: #ffd22e; width: 30px; height: 30px; float: left; margin: 0 10px 4px 0; }
+[data-ui="retro"] .ask b { color: #c00; }
+[data-ui="retro"] .ask-btns { justify-content: flex-end; clear: both; padding-top: 4px; }
+[data-ui="retro"] .ask-btns .btn { flex: 0 0 auto !important; min-width: 82px; height: 24px; padding: 0 10px !important; }
+
+/* ================= 보기 전환 탭 (속성 창의 탭) ================= */
+[data-ui="retro"] .tabs {
+  background: transparent !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; gap: 1px !important;
+  backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
+}
+[data-ui="retro"] .tabs button {
+  border-color: #919b9c !important; border-radius: 3px 3px 0 0 !important; padding: 4px 12px !important;
+  background: linear-gradient(#fff, #ecebe5) !important; display: inline-flex; align-items: center; gap: 5px;
+}
+[data-ui="retro"] .tabs button.on { background: #fcfcfe !important; box-shadow: inset 0 3px 0 #ffc83c !important; padding-top: 6px !important; }
+[data-ui="retro"] .tabs button.waiting { opacity: .6; }
+[data-ui="retro"] .tabs .ic, [data-ui="retro"] #toolbar .ic { color: #1a5ed1; }
+
+/* ================= 모델 도구 막대 = 아래 붙은 도구 막대 ================= */
+[data-ui="retro"] #toolbar.toolbar {
+  left: 0; right: 0; bottom: 0; transform: none; max-width: none; width: auto; border-radius: 0 !important;
+  background: linear-gradient(#f7f6f1, var(--x-face) 30%, #dcd8c6) !important; border: 0 !important; border-top: 1px solid #fff !important;
+  box-shadow: 0 -1px 0 var(--x-edge) !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
+  padding: 4px 8px !important; gap: 4px 0 !important; justify-content: flex-start; flex-wrap: wrap;
+}
+[data-ui="retro"] #toolbar .tb-group { padding: 0 8px 0 10px !important; position: relative; height: auto; }
+[data-ui="retro"] #toolbar .tb-group::before {                    /* 도구 막대 손잡이 */
+  content: ""; position: absolute; left: 2px; top: 3px; bottom: 3px; width: 3px;
+  background: repeating-linear-gradient(#fff 0 1px, #aca899 1px 2px, transparent 2px 4px);
+}
+[data-ui="retro"] #toolbar .tb-group > button, [data-ui="retro"] #toolbar #sizeBtn {
+  display: inline-flex !important; align-items: center; gap: 4px; height: 26px; padding: 0 7px !important;
+  background: transparent !important; border-color: transparent !important;
+}
+[data-ui="retro"] #toolbar .tb-group > button:hover:not(:disabled) {
+  background: var(--x-btn) !important; border-color: #ceceb9 !important; box-shadow: none !important;
+}
+[data-ui="retro"] #toolbar .tb-group > button.on, [data-ui="retro"] #toolbar #sizeBtn.on {
+  background: #e3e2da !important; border-color: #8d8d8d #fff #fff #8d8d8d !important; box-shadow: none !important;
+}
+[data-ui="retro"] #toolbar .ic { width: 16px; height: 16px; }
+[data-ui="retro"] #toolbar .tb-label { color: #000; font-size: 12px; display: inline-flex; align-items: center; gap: 4px; }
+[data-ui="retro"] #toolbar .tb-field { display: inline-flex; align-items: center; gap: 2px; }
+[data-ui="retro"] #toolbar .tb-field input { width: 52px; height: 20px; text-align: right; }
+[data-ui="retro"] #toolbar .ax-btn { min-width: 26px; font-weight: 700 !important; }
+[data-ui="retro"] #toolbar .ax-btn.x { color: #c4170f !important; } [data-ui="retro"] #toolbar .ax-btn.y { color: #148a2e !important; } [data-ui="retro"] #toolbar .ax-btn.z { color: #1a4bd1 !important; }
+[data-ui="retro"] #toolbar .tb-hint { width: 100%; order: 9; text-align: left; color: #4d4a3f; font-size: 11px; padding: 2px 0 0 6px; border-top: 1px solid #fff; box-shadow: 0 -1px 0 #d0ccbb; }
+[data-ui="retro"] #toolbar .size-panel { right: auto; left: 30%; bottom: calc(100% + 6px); }
+
+/* ================= 미리보기 재생 막대 ================= */
+[data-ui="retro"] .player { left: 10px; right: 10px; bottom: 10px; padding: 26px 10px 8px !important; border-radius: 8px 8px 0 0 !important; }
+[data-ui="retro"] .player::before {
+  content: "층 재생"; position: absolute; left: -3px; right: -3px; top: 0; height: 20px; padding: 0 8px; display: flex; align-items: center;
+  background: var(--x-title); border-radius: 7px 7px 0 0; color: #fff; font: 700 11.5px var(--x-title-font); text-shadow: 1px 1px 0 #0f1a7a;
+}
+[data-ui="retro"] #play { width: 34px !important; height: 26px !important; border-radius: 3px !important; font-size: 12px !important; color: #000 !important; }
+[data-ui="retro"] #layer { accent-color: #3c7fb1; }
+
+/* ================= 계산 중: 초록 블록 진행 막대 ================= */
+[data-ui="retro"] .busy {
+  background: var(--x-face) !important; border: 1px solid var(--x-edge) !important; border-radius: 0 !important;
+  box-shadow: 2px 2px 0 rgba(0, 0, 0, .25) !important; padding: 6px 10px !important; font-size: 12px; font-weight: 400;
+  backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
+}
+[data-ui="retro"] .spin {
+  width: 84px !important; height: 13px !important; border: 1px solid #686868 !important; border-radius: 3px !important; background-color: #fff !important;
+  background-image: repeating-linear-gradient(90deg, #3fd13f 0 6px, #2db82d 6px 7px, transparent 7px 9px) !important;
+  background-size: 40px 100% !important; background-repeat: no-repeat !important; background-position: -40px 0;
+  -webkit-mask: none !important; mask: none !important; animation: x-marquee 1.4s linear infinite !important;
+}
+@keyframes x-marquee { from { background-position: -40px 0; } to { background-position: 90px 0; } }
+
+/* ================= 빈 화면 안내 ================= */
+[data-ui="retro"] .drop { border: 0; inset: 0; }
+[data-ui="retro"] .drop-card {
+  display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 30px 26px 18px; min-width: 300px; position: relative;
+  background: var(--x-face); border: 3px solid var(--x-blue); border-top-width: 0; border-radius: 8px 8px 0 0;
+  box-shadow: 2px 3px 6px rgba(0, 0, 0, .4); color: #000; font-size: 12px;
+}
+[data-ui="retro"] .drop-card::before {
+  content: "모델 열기"; position: absolute; left: -3px; right: -3px; top: 0; height: 24px; padding: 0 8px; display: flex; align-items: center;
+  background: var(--x-title); border-radius: 7px 7px 0 0; color: #fff; font: 700 12px var(--x-title-font); text-shadow: 1px 1px 0 #0f1a7a;
+}
+[data-ui="retro"] .drop-ic .ic { width: 40px; height: 40px; color: #1a5ed1; }
+[data-ui="retro"] .drop-title { font-weight: 700; font-size: 13px; }
+[data-ui="retro"] .drop-sub { color: #4d4a3f; }
+[data-ui="retro"] .drop-fmt { display: flex; gap: 6px; margin-top: 6px; }
+[data-ui="retro"] .drop-fmt em { font-style: normal; color: var(--x-link); text-decoration: underline; }
+[data-ui="retro"] body.dragging .drop { background: rgba(255, 255, 255, .15); }
+
+/* 추천 막대 */
+[data-ui="retro"] .rec-bar .rec-btns { background: var(--x-face) !important; padding: 4px !important; border: 1px solid var(--x-edge) !important; }
+
+/* ================= 아이콘: 그 시절 컬러 아이콘 (그림은 retro-icons.js) ================= */
+/* 색 네모 타일 없이 아이콘만 크게 */
+[data-ui="retro"] .pi { background: transparent !important; box-shadow: none !important; border-radius: 0 !important; }
+[data-ui="retro"] #presetPick .pi .ic, [data-ui="retro"] .mc-presets .ic { width: 30px !important; height: 30px !important; }
+[data-ui="retro"] .pi.sm .ic { width: 22px !important; height: 22px !important; }
+[data-ui="retro"] #setMode .ic, [data-ui="retro"] .mc-tabs .ic { width: 18px; height: 18px; }
+[data-ui="retro"] .tabs .ic { width: 18px; height: 18px; }
+[data-ui="retro"] #toolbar .ic { width: 20px; height: 20px; }
+[data-ui="retro"] header .btn .ic { width: 18px; height: 18px; }
+[data-ui="retro"] .mini-ctrl .ic { width: 15px; height: 15px; }
+[data-ui="retro"] .mini-ctrl .mc-presets .ic { width: 24px !important; height: 24px !important; }
+[data-ui="retro"] .ask .warn-ic { width: 32px; height: 32px; padding: 0; background-color: transparent; }
+[data-ui="retro"] .drop-ic .ic { width: 48px; height: 48px; }
+/* 저장 단추 앞: 플로피 디스크 */
+[data-ui="retro"] main .btn.big:not(:disabled)::before, [data-ui="retro"] main .mc-save:not(:disabled)::before {
+  display: block !important; content: ""; width: 20px; height: 20px; flex-shrink: 0; border-radius: 0;
+  -webkit-mask: none; mask: none; background: var(--x-floppy) center / contain no-repeat !important; box-shadow: none !important;
+}
