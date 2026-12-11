@@ -44,10 +44,11 @@
     document.querySelectorAll(".cy-colors button[data-cy]").forEach((b) => b.classList.toggle("on", b.dataset.cy === c));
     window.dispatchEvent(new CustomEvent("easyslicer:theme", { detail: c }));
   }
-  window.setCyColor = function (c) {
+  window.setCyColor = function (c, opts) {
     if (!COLORS.includes(c)) return;
     try { localStorage.setItem(CKEY, c); } catch (e) { /* 무시 */ }
     applyColor(c);
+    if (opts && opts.quiet) return;      // 시작 화면에서 고를 때: 지직 효과 없이 색만
     // 색이 바뀔 때 머리줄이 짧게 지직
     const h = document.querySelector("header");
     if (h && !REDUCE) { h.classList.remove("cy-flash"); void h.offsetWidth; h.classList.add("cy-flash"); setTimeout(() => h.classList.remove("cy-flash"), 420); }
@@ -208,8 +209,11 @@
       { opacity: .35, offset: .42 }, { opacity: 1, offset: .55 }, { opacity: 1 }], { duration: ms, fill: "forwards", easing: "steps(1, end)" });
   }
 
-  async function switchWithLoader(mode) {
+  // covered: 로딩 화면이 화면을 다 덮은 순간 한 번 불림 (시작 화면이 그때 뒤에서 사라짐)
+  async function switchWithLoader(mode, covered) {
     busy = true;
+    let told = false;
+    const cover = () => { if (!told) { told = true; if (covered) covered(); } };
     const el = buildLoader(mode);
     try {
       if (mode === "apple") {
@@ -221,7 +225,7 @@
         el.querySelector(".ul-bar i").animate({ width: ["0%", "70%", "100%"], offset: [0, .55, 1] },
           { duration: REDUCE ? 1 : 900, easing: "cubic-bezier(.4,0,.2,1)", fill: "forwards" });
         await wait(REDUCE ? 0 : 240);
-        apply(mode);
+        apply(mode); cover();
         await wait(REDUCE ? 0 : 700);
         el.querySelector(".ul-card").animate({ transform: ["scale(1)", "scale(1.18)"], opacity: [1, 0] },
           { duration: REDUCE ? 1 : 300, easing: "cubic-bezier(.4,0,1,1)", fill: "forwards" });
@@ -230,13 +234,13 @@
         const text = el.querySelector(".cl-text"), banner = el.querySelector(".cl-banner"), pct = el.querySelector(".cl-pct");
         const slices = [...el.querySelectorAll(".cl-slice")];
         const MSG = "인터페이스 재구축";
-        if (REDUCE) { text.textContent = MSG; apply(mode); await wait(300); return; }
+        if (REDUCE) { text.textContent = MSG; apply(mode); cover(); await wait(300); return; }
         // 1) 검은 화면이 지직거리며 덮이고 문양이 깜빡이며 켜짐
         el.animate([{ opacity: 0 }, { opacity: 1, offset: .3 }, { opacity: .6, offset: .5 }, { opacity: 1 }],
           { duration: 180, fill: "forwards", easing: "steps(1, end)" });
         flicker(el.querySelector(".cl-emblem"), 520);
         await wait(160);
-        apply(mode);                                  // 화면이 가려진 동안 실제 교체
+        apply(mode); cover();                          // 화면이 가려진 동안 실제 교체
         // 2) 띠가 찢어진 조각들로 먼저 나타났다가 제자리에 붙음
         slices.forEach((s, i) => tear(s, 420 + i * 90, 7, 70));
         banner.animate([
@@ -276,7 +280,7 @@
         const step = el.querySelector(".ul-step");
         el.querySelector(".ul-prog i").animate({ width: ["0%", "100%"] },
           { duration: REDUCE ? 1 : 1250, easing: "steps(14, end)", fill: "forwards" });
-        apply(mode);
+        apply(mode); cover();
         const msgs = ["설정 파일 읽는 중", "창 모양 바꾸는 중", "아이콘 불러오는 중", "거의 다 됐습니다"];
         for (const m of msgs) { step.textContent = m; await wait(REDUCE ? 0 : 330); }
         step.textContent = "완료";
@@ -284,6 +288,7 @@
       }
     } finally {
       if (root.dataset.ui !== mode) apply(mode);
+      cover();
       el.remove();
       busy = false;
     }
@@ -292,8 +297,10 @@
   window.setUiMode = function (mode, opts) {
     if (!MODES.includes(mode) || busy) return;
     try { localStorage.setItem(KEY, mode); } catch (e) { /* 무시 */ }
+    // opts.loader: 같은 모드라도 로딩 화면을 보여 줌 (시작 화면에서 들어갈 때). 끝나면 풀리는 Promise를 돌려줌
+    if (opts && opts.loader && document.body) return switchWithLoader(mode, opts.covered);
     if (mode === root.dataset.ui || (opts && opts.instant) || !document.body) { apply(mode); return; }
-    switchWithLoader(mode);
+    return switchWithLoader(mode);
   };
   apply(MODES.includes(saved) ? saved : "apple");
   document.addEventListener("DOMContentLoaded", () => {
