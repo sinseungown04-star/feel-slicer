@@ -1,4 +1,4 @@
-// Easy Slicer 웹 미리보기 엔진 — 브라우저 안에서 도는 간단한 슬라이서.
+// Feel Slicer 웹 미리보기 엔진 — 브라우저 안에서 도는 간단한 슬라이서.
 // 목적: 화면에서 "어떻게 쌓이는지" 보여주기 (벽·채움·윗면/바닥면·서포트·브림·래프트).
 // 실제 출력용이 아님: 프린터 시작/끝 코드, 온도, 리트랙션 등은 넣지 않는다.
 // 결과 G-code는 gcode-preview.js가 읽는 형식(; CHANGE_LAYER / ; Z_HEIGHT / ; FEATURE)으로 만든다.
@@ -272,7 +272,7 @@ function slice(buf, o, progress) {
 
   // ---- G-code 만들기 ----
   const g = new Writer();
-  g.out.push("; Easy Slicer web preview (not for printing)", "G90", "M83");
+  g.out.push("; Feel Slicer web preview (not for printing)", "G90", "M83");
   g.feature("Custom");                     // 준비 동작: 앞쪽 노즐 청소 선
   g.out.push("G0 Z0.3"); g.moveTo(20, 2); g.lineTo(120, 2);
 

@@ -154,7 +154,7 @@
   display: flex; align-items: center; background: var(--x-title); border-radius: 7px 7px 0 0;
   color: #fff; font: 700 12px var(--x-title-font); text-shadow: 1px 1px 0 #0f1a7a;
 }
-[data-ui="retro"] .ask::before { content: "Easy Slicer - 경고"; }
+[data-ui="retro"] .ask::before { content: "Feel Slicer - 경고"; }
 [data-ui="retro"] .model-info { font-size: 12px; line-height: 1.6; padding: 32px 12px 8px !important; }
 [data-ui="retro"] .model-info b { font-size: 12px; }
 /* 접는 창(경로 종류, 설정 바꾸기)은 제목줄이 곧 제목 막대 */

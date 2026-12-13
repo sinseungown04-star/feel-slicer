@@ -1,4 +1,4 @@
-// Easy Slicer UI (웹 미리보기 버전) — 모델 미리보기 + 쉬운 설정 → 브라우저 안의 간단한 엔진(slicer-worker.js)
+// Feel Slicer UI (웹 미리보기 버전) — 모델 미리보기 + 쉬운 설정 → 브라우저 안의 간단한 엔진(slicer-worker.js)
 // 슬롯 A(기본)와 B(비교용)가 각자 설정·슬라이스 결과·미리보기를 가진다.
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";

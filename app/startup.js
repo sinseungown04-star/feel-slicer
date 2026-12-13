@@ -51,11 +51,11 @@
     const el = document.createElement("div");
     el.className = "es-start";
     el.setAttribute("role", "dialog");
-    el.setAttribute("aria-label", "Easy Slicer 시작");
+    el.setAttribute("aria-label", "Feel Slicer 시작");
     el.innerHTML =
       '<div class="es-bg"></div>' +
       '<div class="es-splash">' + LOGO +
-        '<div class="es-name">Easy Slicer</div>' +
+        '<div class="es-name">Feel Slicer</div>' +
         '<div class="es-sub">쉽게 쓰는 3D 프린팅 슬라이서 · A1</div>' +
         '<div class="es-prog"><i></i></div>' +
         '<div class="es-step">준비하는 중…</div>' +

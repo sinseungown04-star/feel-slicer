@@ -1,4 +1,4 @@
-# Headless UI test for Easy Slicer (no Chrome extension needed).
+# Headless UI test for Feel Slicer (no Chrome extension needed).
 # Usage:  powershell -ExecutionPolicy Bypass -File dev-tools\run-ui-test.ps1 [-Harness harness-basic.html] [-Port 8100]
 # - Copies the harness page + cube.stl into jobs\_test (served by the app server)
 # - Runs headless Edge, collects log lines the page POSTs to http://localhost:8199

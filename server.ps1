@@ -1,4 +1,4 @@
-# Easy Slicer - local server (localhost only).
+# Feel Slicer - local server (localhost only).
 # Serves the web UI and runs the OrcaSlicer engine (AGPL-3.0, unmodified, separate program) via its CLI.
 $ErrorActionPreference = "Stop"
 $base     = [IO.Path]::GetFullPath($PSScriptRoot)
@@ -214,8 +214,8 @@ function Invoke-Slice($req, $res) {
 if (-not $env:EASY_SLICER_FORCE_NEW) { foreach ($port in 8100..8120) {
   try {
     $r = Invoke-WebRequest "http://localhost:$port/" -UseBasicParsing -TimeoutSec 1
-    if ($r.Content -match "Easy Slicer") {
-      Write-Host "Easy Slicer is already running at http://localhost:$port/ - opening it."
+    if ($r.Content -match "Feel Slicer") {
+      Write-Host "Feel Slicer is already running at http://localhost:$port/ - opening it."
       Open-App "http://localhost:$port/"
       exit 0
     }
@@ -231,7 +231,7 @@ foreach ($port in 8100..8120) {
 }
 if (-not $listener) { Write-Host "No free port 8100-8120."; Read-Host "Press Enter"; exit 1 }
 $url = $listener.Prefixes | Select-Object -First 1
-Write-Host "Easy Slicer running at $url  (close this window to stop)"
+Write-Host "Feel Slicer running at $url  (close this window to stop)"
 Open-App $url
 
 while ($listener.IsListening) {

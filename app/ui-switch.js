@@ -154,7 +154,7 @@
     el.setAttribute("aria-live", "polite");
     if (mode === "apple") {
       el.innerHTML =
-        '<div class="ul-card"><div class="ul-icon"></div><div class="ul-name">Easy Slicer</div>' +
+        '<div class="ul-card"><div class="ul-icon"></div><div class="ul-name">Feel Slicer</div>' +
         '<div class="ul-sub">' + NAME[mode] + ' 화면으로 바꾸는 중</div><div class="ul-bar"><i></i></div></div>';
     } else if (mode === "cyber") {
       el.innerHTML =
@@ -165,7 +165,7 @@
     } else {
       const icon = window.__retroIconURL ? window.__retroIconURL("sliders") : "none";
       el.innerHTML =
-        '<div class="ul-win"><div class="ul-title"><span class="ul-ticon"></span>Easy Slicer - 화면 설정</div>' +
+        '<div class="ul-win"><div class="ul-title"><span class="ul-ticon"></span>Feel Slicer - 화면 설정</div>' +
         '<div class="ul-body"><div class="ul-row"><span class="ul-big" style="background-image:' + icon.replace(/"/g, "&quot;") + '"></span>' +
         '<div><b>' + NAME[mode] + ' 화면을 불러오는 중입니다...</b><div class="ul-step">설정 파일 읽는 중</div></div></div>' +
         '<div class="ul-prog"><i></i></div></div></div>';

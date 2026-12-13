@@ -1,4 +1,4 @@
-// Easy Slicer UI — 모델 미리보기 + 쉬운 설정 → 서버의 OrcaSlicer 엔진 호출
+// Feel Slicer UI — 모델 미리보기 + 쉬운 설정 → 서버의 OrcaSlicer 엔진 호출
 // 슬롯 A(기본)와 B(비교용)가 각자 설정·슬라이스 결과·미리보기를 가진다.
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";

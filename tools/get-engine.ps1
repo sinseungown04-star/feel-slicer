@@ -17,7 +17,7 @@ New-Item -ItemType Directory -Force $work | Out-Null
 
 try {
   Write-Host ""
-  Write-Host "[Easy Slicer] Downloading the slicing engine (about 200 MB, first time only)..."
+  Write-Host "[Feel Slicer] Downloading the slicing engine (about 200 MB, first time only)..."
   Write-Host "  $url"
   $curl = Join-Path $env:SystemRoot "System32\curl.exe"
   if (Test-Path $curl) {
@@ -29,7 +29,7 @@ try {
   $got = (Get-Item $zip).Length
   if ($got -ne $size) { throw "download incomplete ($got of $size bytes)" }
 
-  Write-Host "[Easy Slicer] Unpacking..."
+  Write-Host "[Feel Slicer] Unpacking..."
   $unz = Join-Path $work "unz"
   Add-Type -AssemblyName System.IO.Compression.FileSystem
   [IO.Compression.ZipFile]::ExtractToDirectory($zip, $unz)
@@ -44,11 +44,11 @@ try {
   }
   Get-ChildItem $Target -Recurse -File | Unblock-File -ErrorAction SilentlyContinue
   if (-not (Test-Path (Join-Path $Target "orca-slicer.exe"))) { throw "engine install failed" }
-  Write-Host "[Easy Slicer] Engine ready: $Target"
+  Write-Host "[Feel Slicer] Engine ready: $Target"
   exit 0
 } catch {
   Write-Host ""
-  Write-Host "[Easy Slicer] Could not get the engine: $_" -ForegroundColor Red
+  Write-Host "[Feel Slicer] Could not get the engine: $_" -ForegroundColor Red
   Write-Host "  Check the internet connection and run start.bat again."
   Write-Host "  Or copy the 'engine' folder from the other computer into this folder."
   exit 1
