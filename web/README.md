@@ -10,7 +10,7 @@
 ## 여는 방법
 GitHub Pages를 켜면(Settings → Pages → Branch `main`, 폴더 `/ (root)`) 아래 주소로 열립니다.
 
-`https://<아이디>.github.io/easy-slicer/web/`
+`https://<아이디>.github.io/feel-slicer/web/`
 
 (GitHub Pages는 무료 계정에서는 공개 저장소에서만 쓸 수 있습니다.)
 

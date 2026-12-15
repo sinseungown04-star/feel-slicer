@@ -4,7 +4,7 @@ This folder ("슬라이드 수정") is a personal, easy-to-use **3D-printing sli
 The user moved it here from another computer to keep working on it with Claude Code.
 
 ## Working copy & GitHub (from 2026-12-05)
-- **This folder (`Desktop\Easy Slicer (GitHub)`) is the working copy**: a git clone of `sinseungown04-star/easy-slicer` (branch `main`). **From 2026-12-11 the repo is PRIVATE (Pages site off) and the user works LOCAL-ONLY: do not push/pull or touch GitHub unless asked. Do not commit unless asked either.**
+- **This folder (`Desktop\Easy Slicer (GitHub)`) is the working copy**: a git clone of `sinseungown04-star/feel-slicer` (branch `main`). **From 2026-12-15 the repo is PUBLIC and Pages is live at https://sinseungown04-star.github.io/feel-slicer/web/ (exhibition URL; keep it up). Do not push or touch GitHub unless asked. Do not commit unless asked either.**
 - Git for Windows is installed: `C:\Program Files\Git\cmd\git.exe` (may not be on PATH in old shells). Repo-local identity uses the GitHub noreply address. First push opens a GitHub sign-in window: the user logs in themselves.
 - `engine/` was copied from the old folder (same OrcaSlicer 2.5.3), is gitignored. Test artifacts (`dev-tools/last-test.png`, `harness-log.txt`) are excluded via `.git/info/exclude`.
 - `Desktop\슬라이드 수정` is the old copy, kept untouched as a backup. Don't run both apps at once (start.bat reuses whichever server is already running). Desktop/Start-menu "Feel Slicer" shortcuts point here.

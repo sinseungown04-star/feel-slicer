@@ -11,7 +11,7 @@ $ProgressPreference = "SilentlyContinue"
 
 $url  = "https://github.com/OrcaSlicer/OrcaSlicer/releases/download/v2.5.3/OrcaSlicer_Windows_V2.5.3_x64_portable.zip"
 $size = 202093883
-$work = Join-Path ([IO.Path]::GetTempPath()) ("easy-slicer-engine-" + [guid]::NewGuid().ToString("N").Substring(0, 8))
+$work = Join-Path ([IO.Path]::GetTempPath()) ("feel-slicer-engine-" + [guid]::NewGuid().ToString("N").Substring(0, 8))
 $zip  = Join-Path $work "engine.zip"
 New-Item -ItemType Directory -Force $work | Out-Null
 
