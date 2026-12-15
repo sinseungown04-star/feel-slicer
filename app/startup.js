@@ -4,14 +4,16 @@
 //   2) 테마 고르기 창: iOS / Classic / Cyber 카드 (Cyber는 네온 색 5가지도 고름)
 //      ← → 로 고르고 Enter 로 시작.
 // 머리줄의 UI 모드 버튼은 그대로 있으니 언제든 바꿀 수 있음.
-// 테스트 화면(iframe 안)에서는 나오지 않음 — 주소에 ?start=1 을 붙이면 iframe 안에서도 나옴.
+// 우리 테스트 페이지(/jobs/_test/) 안에서는 나오지 않음 — 주소에 ?start=1 을 붙이면 거기서도 나옴.
 // ui-switch.js 다음에 읽는 일반 스크립트 (setUiMode / setCyColor 를 씀).
 // =====================================================================
 (function () {
   const root = document.documentElement;
-  const framed = window.top !== window;
+  // 전시 사이트처럼 다른 페이지에 끼워 넣은 경우에는 시작 화면이 나와야 하므로, 우리 테스트 페이지일 때만 건너뜀
+  let inTest = false;
+  try { inTest = window.parent !== window && window.parent.location.pathname.startsWith("/jobs/_test/"); } catch (e) { /* 다른 사이트 안: 테스트 아님 */ }
   const forced = /[?&]start=1/.test(location.search);
-  if (framed && !forced) return;
+  if (inTest && !forced) return;
 
   const REDUCE = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
