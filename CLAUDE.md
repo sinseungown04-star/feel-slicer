@@ -4,7 +4,7 @@ This folder ("슬라이드 수정") is a personal, easy-to-use **3D-printing sli
 The user moved it here from another computer to keep working on it with Claude Code.
 
 ## Working copy & GitHub (from 2026-12-05)
-- **This folder (`Desktop\Feel Slicer (GitHub)`) is the working copy**: a git clone of `sinseungown04-star/easy-slicer` (branch `main`). **From 2026-12-11 the repo is PRIVATE (Pages site off) and the user works LOCAL-ONLY: do not push/pull or touch GitHub unless asked. Do not commit unless asked either.**
+- **This folder (`Desktop\Easy Slicer (GitHub)`) is the working copy**: a git clone of `sinseungown04-star/easy-slicer` (branch `main`). **From 2026-12-11 the repo is PRIVATE (Pages site off) and the user works LOCAL-ONLY: do not push/pull or touch GitHub unless asked. Do not commit unless asked either.**
 - Git for Windows is installed: `C:\Program Files\Git\cmd\git.exe` (may not be on PATH in old shells). Repo-local identity uses the GitHub noreply address. First push opens a GitHub sign-in window: the user logs in themselves.
 - `engine/` was copied from the old folder (same OrcaSlicer 2.5.3), is gitignored. Test artifacts (`dev-tools/last-test.png`, `harness-log.txt`) are excluded via `.git/info/exclude`.
 - `Desktop\슬라이드 수정` is the old copy, kept untouched as a backup. Don't run both apps at once (start.bat reuses whichever server is already running). Desktop/Start-menu "Feel Slicer" shortcuts point here.
@@ -25,6 +25,10 @@ The user moved it here from another computer to keep working on it with Claude C
 - **Portable / multi-PC (desktop + laptop):** on startup `server.ps1` runs `Unblock-File` on engine/app/profiles (zip "downloaded" mark) and, if `engine\orca-slicer.exe` or `OrcaSlicer.dll` is missing, runs `tools\get-engine.ps1` (downloads the official OrcaSlicer v2.5.3 **x64** portable zip from GitHub, size-checked, ~30 s; x64 also runs on ARM laptops). `GET /api/status` → `{engine}`; slice errors `no_engine` / `engine_blocked` are shown in Korean by `ENGINE_MSG` in app.js. Verified 2026-12-01 with an engine-less copy (auto-download → UI test passed). The user's laptop first showed "엔진이 없다" because the engine folder didn't copy.
 - The UI opens as an **app window** (`Open-App` in server.ps1: Edge/Chrome `--app=`, falls back to the default browser). `바로가기 만들기.bat` → `tools/make-shortcut.ps1` makes "Feel Slicer" on the desktop **and** in the Start menu.
 - If the user reports a problem on the other PC, first ask/check: started via start.bat (not index.html), engine folder present, black server window output.
+
+- **Exhibition PC (2026-12-15):** `PORT` env = fixed port, no browser window, no reuse of a running server; the server listens on localhost and 127.0.0.1. `showcase.txt` holds the install/run lines.
+- **Web version (2026-12-15):** theme files (motion, apple-ui, retro, cyber, ui-switch, startup, retro-icons, cyber-fx) are loaded from `../app/`; only app.js, index.html, style.css, risk/auto-setup/gcode-preview/advanced/icons are copies. Re-sync those with a 3-way `git merge-file` (base = app/ at the last sync commit).
+- **Exe:** `launcher/build.bat` builds `Feel Slicer.exe` (gitignored).
 
 ## Architecture
 | Path | What |

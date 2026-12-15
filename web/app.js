@@ -17,6 +17,7 @@ fillIcons(document);
 document.documentElement.style.setProperty("--ic-download", ICON_URL("download"));
 document.documentElement.style.setProperty("--ic-download-white", ICON_URL("download", "white"));          // 저장 버튼 앞 (마스크)
 document.documentElement.style.setProperty("--ic-sparkle-gray", ICON_URL("sparkle", "#8e8e93")); // 말로 설정 입력칸 안
+for (const n of ["play", "pause", "cube", "warn"]) document.documentElement.style.setProperty("--ic-" + n, ICON_URL(n));   // apple-ui.css 마스크용
 
 const BED = 256; // Bambu Lab A1 출력 크기 256 x 256 x 256 mm
 const $ = (id) => document.getElementById(id);
@@ -43,11 +44,17 @@ function makeScene() {
   const plate = new THREE.Mesh(new THREE.PlaneGeometry(BED, BED), new THREE.MeshStandardMaterial({ color: 0xe9ecf0, roughness: 0.95 }));
   plate.position.set(BED / 2, BED / 2, -0.1);
   scene.add(plate);
-  const grid = new THREE.GridHelper(BED, 16, 0xc3c9d1, 0xd6dae0);
+  const grid = makeGrid(0xc3c9d1, 0xd6dae0);
+  scene.add(grid);
+  scene.userData.plate = plate;
+  scene.userData.grid = grid;
+  return scene;
+}
+function makeGrid(c1, c2) {
+  const grid = new THREE.GridHelper(BED, 16, c1, c2);
   grid.rotation.x = Math.PI / 2;
   grid.position.set(BED / 2, BED / 2, 0);
-  scene.add(grid);
-  return scene;
+  return grid;
 }
 
 // ================= 상태 =================
@@ -401,6 +408,25 @@ document.querySelectorAll(".slots button").forEach((b) =>
 
 // ================= 모델 불러오기 =================
 const material = new THREE.MeshStandardMaterial({ color: 0x2a7de1, roughness: 0.5, metalness: 0.05 });
+
+// UI 모드별 3D 색: CSS 변수 --scene-plate / --scene-grid / --scene-grid2 / --scene-model 을 읽음
+// (변수가 없으면 원래 흰 무드 색 → iOS·Classic 모드는 그대로). 모드·네온 색이 바뀔 때마다 다시 칠함.
+function applySceneTheme() {
+  const cs = getComputedStyle(document.documentElement);
+  const col = (k, d) => { const s = cs.getPropertyValue(k).trim(); try { return new THREE.Color(s || d); } catch (e) { return new THREE.Color(d); } };
+  const plate = col("--scene-plate", 0xe9ecf0), g1 = col("--scene-grid", 0xc3c9d1), g2 = col("--scene-grid2", 0xd6dae0);
+  for (const s of Object.values(slots)) {
+    const u = s.scene.userData;
+    u.plate.material.color.copy(plate);
+    s.scene.remove(u.grid); u.grid.geometry.dispose(); u.grid.material.dispose();
+    u.grid = makeGrid(g1, g2);
+    s.scene.add(u.grid);
+  }
+  material.color.copy(col("--scene-model", 0x2a7de1));
+}
+window.addEventListener("easyslicer:ui", applySceneTheme);
+window.addEventListener("easyslicer:theme", applySceneTheme);
+applySceneTheme();
 const RHINO_UNIT_TO_MM = { 1: 0.001, 2: 1, 3: 10, 4: 1000, 5: 1e6, 8: 25.4, 9: 304.8 };
 function rhinoUnitScale(obj) {
   let u = obj.userData && obj.userData.settings && obj.userData.settings.modelUnitSystem;
@@ -901,7 +927,7 @@ window.addEventListener("keydown", (e) => {
 });
 
 // ================= 재생 =================
-function stopPlayback() { playing = false; $("play").textContent = "▶"; }
+function stopPlayback() { playing = false; $("play").textContent = "▶"; $("play").classList.remove("playing"); }
 $("play").addEventListener("click", () => {
   if (!activeSlots().length) return;
   if (playing) { stopPlayback(); return; }
@@ -912,7 +938,7 @@ $("play").addEventListener("click", () => {
     if (viewZ === Infinity || p.progress >= p.data.total) p.setProgress(0);
     else p.setProgress(layers[p.layerAtZ(viewZ)].start);
   }
-  playing = true; $("play").textContent = "❚❚";
+  playing = true; $("play").textContent = "❚❚"; $("play").classList.add("playing");
 });
 
 function stepPlayback(dt) {
@@ -1602,4 +1628,4 @@ window.addEventListener("keydown", (e) => {
 });
 
 // 개발·테스트용 참조 (콘솔에서 확인할 때 사용)
-window.__easySlicer = { camera, tc, slots, applyAuto, parsePrompt, worldBox: () => worldBox(), get current() { return current; } };
+window.__easySlicer = { camera, controls, tc, slots, renderer, applyAuto, parsePrompt, worldBox: () => worldBox(), get current() { return current; } };

@@ -1,0 +1,41 @@
+Feel Slicer 실행 방법
+=====================
+
+Feel Slicer는 Bambu Lab A1 3D 프린터용으로 만든 쉬운 슬라이서입니다.
+3D 모델(.3dm / .stl / .obj / .3mf)을 열어 간단한 설정만 고르면 출력용 파일(.gcode.3mf)을 만들어 줍니다.
+
+[실행하기]
+  1. zip 파일을 마우스 오른쪽 클릭 → [압축 풀기] 로 먼저 완전히 풀어 주세요.
+     (zip 안에서 바로 실행하면 작동하지 않습니다.)
+  2. 풀린 폴더 안의 "Feel Slicer.exe" 를 더블클릭합니다.
+  3. 잠시 후 Feel Slicer 창이 열립니다. 처음 화면에서 테마를 고르고 [시작하기]를 누르세요.
+
+[처음 실행할 때 파란 경고창이 뜨면]
+  "Windows의 PC 보호" 창이 뜨면 [추가 정보] → [실행] 을 누르세요.
+  인증서(유료 서명)가 없는 직접 만든 프로그램이라 뜨는 정상 안내입니다.
+
+[끄기]
+  Feel Slicer 창을 닫은 뒤, 작업 표시줄 오른쪽 아래(알림 영역, ^ 표시 안)의
+  Feel Slicer 아이콘을 마우스 오른쪽 클릭 → [종료].
+  (창만 닫았을 때는 그 아이콘을 더블클릭하면 다시 열립니다.)
+
+[필요한 환경]
+  - Windows 10 / 11 (64비트)
+  - Microsoft Edge 또는 Google Chrome (Windows에 기본으로 들어 있는 Edge면 충분)
+  - 따로 설치할 것은 없습니다. 인터넷도 필요 없습니다.
+
+[폴더 구성]
+  Feel Slicer.exe        실행 파일 (이것만 누르면 됩니다)
+  app\                   프로그램 화면과 기능
+  profiles\              Bambu Lab A1 프린터·재료 설정
+  engine\                슬라이싱 엔진 (OrcaSlicer 2.5.3, 수정 없이 그대로 사용)
+  server.ps1, tools\     프로그램 내부 동작 파일
+  start.bat              exe 대신 쓸 수 있는 예비 실행 파일
+  THIRD_PARTY_NOTICES.md 함께 사용한 외부 프로그램의 출처와 라이선스
+
+[직접 만든 부분과 가져다 쓴 부분]
+  - 직접 만든 부분: 화면(UI 3종 테마), 쉬운 설정, 말로 설정하기, 실패 위험 분석,
+    A/B 비교, 슬라이스 미리보기, 실행 파일(exe)
+  - 가져다 쓴 부분: 슬라이싱 엔진 OrcaSlicer 2.5.3 (AGPL-3.0, https://github.com/OrcaSlicer/OrcaSlicer),
+    3D 표시 라이브러리 three.js, rhino3dm.js (MIT)
+  자세한 내용은 THIRD_PARTY_NOTICES.md 를 참고해 주세요.

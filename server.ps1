@@ -211,7 +211,12 @@ function Invoke-Slice($req, $res) {
 
 # ---------- already running? then just open the browser ----------
 # (set EASY_SLICER_FORCE_NEW=1 to start a second server anyway, e.g. for testing)
-if (-not $env:EASY_SLICER_FORCE_NEW) { foreach ($port in 8100..8120) {
+# PORT=<number> (exhibition PC): use exactly that port, always start, and do not open a browser window.
+$fixedPort = 0
+if ($env:PORT -and -not ([int]::TryParse($env:PORT, [ref]$fixedPort) -and $fixedPort -ge 1 -and $fixedPort -le 65535)) {
+  Write-Host "PORT must be a number from 1 to 65535 (now: $env:PORT)"; exit 1
+}
+if (-not $fixedPort -and -not $env:EASY_SLICER_FORCE_NEW) { foreach ($port in 8100..8120) {
   try {
     $r = Invoke-WebRequest "http://localhost:$port/" -UseBasicParsing -TimeoutSec 1
     if ($r.Content -match "Feel Slicer") {
@@ -224,15 +229,18 @@ if (-not $env:EASY_SLICER_FORCE_NEW) { foreach ($port in 8100..8120) {
 
 # ---------- start listener ----------
 $listener = $null
-foreach ($port in 8100..8120) {
+$ports = if ($fixedPort) { @($fixedPort) } else { 8100..8120 }
+foreach ($port in $ports) {
   $l = New-Object System.Net.HttpListener
   $l.Prefixes.Add("http://localhost:$port/")
+  $l.Prefixes.Add("http://127.0.0.1:$port/")
   try { $l.Start(); $listener = $l; break } catch { $l.Close() }
 }
+if (-not $listener -and $fixedPort) { Write-Host "Port $fixedPort is already in use."; exit 1 }
 if (-not $listener) { Write-Host "No free port 8100-8120."; Read-Host "Press Enter"; exit 1 }
-$url = $listener.Prefixes | Select-Object -First 1
+$url = "http://localhost:$port/"
 Write-Host "Feel Slicer running at $url  (close this window to stop)"
-Open-App $url
+if (-not $fixedPort) { Open-App $url }
 
 while ($listener.IsListening) {
   $ctx = $listener.GetContext()

@@ -1,7 +1,7 @@
 # Third-Party Notices
 
 이 프로젝트에서 직접 작성한 파일: `server.ps1`, `start.bat`, `app/index.html`, `app/*.js`(vendor 제외),
-`app/style.css`, `web/`(웹 미리보기 버전, 슬라이서 `web/slicer-worker.js` 포함), `tools/`, `dev-tools/`.
+`app/style.css`, `web/`(웹 미리보기 버전, 슬라이서 `web/slicer-worker.js` 포함), `tools/`, `dev-tools/`, `launcher/`(실행 파일 Feel Slicer.exe의 원본 코드와 아이콘).
 이 파일들은 All rights reserved이며 오픈소스 라이선스로 배포하지 않습니다 (README의 "저작권 / 이용 조건").
 아래 오픈소스는 모두 **원본 그대로** 포함했습니다.
 

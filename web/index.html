@@ -5,6 +5,21 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Feel Slicer</title>
   <link rel="stylesheet" href="style.css">
+  <!-- UI 버전 1 (애플 강화판): motion = iOS 느낌 움직임, apple-ui = iOS 느낌 툴바·배너·아이콘. 이 줄들을 지우면 이전 모습 -->
+  <link rel="stylesheet" href="../app/motion.css" data-ui="apple">
+  <link rel="stylesheet" href="../app/apple-ui.css" data-ui="apple">
+  <!-- UI 버전 2 (2000년대 윈도우 느낌, 초안): 모드 버튼으로 고를 때만 켜짐 -->
+  <link rel="stylesheet" href="../app/retro.css" data-ui="retro">
+  <!-- UI 버전 3 (사이버펑크, 검은 바탕 + 네온 한 가지 색): 모드 버튼으로 고를 때만 켜짐 -->
+  <link rel="stylesheet" href="../app/cyber.css" data-ui="cyber">
+  <!-- 머리줄의 UI 모드 버튼 + 모드 바꾸기 -->
+  <link rel="stylesheet" href="../app/ui-switch.css">
+  <script src="../app/ui-switch.js"></script>
+  <!-- 앱을 처음 열 때: 로고 로딩 화면 → 테마 고르기 창 -->
+  <link rel="stylesheet" href="../app/startup.css">
+  <script src="../app/startup.js"></script>
+  <script src="../app/retro-icons.js"></script>
+  <script src="../app/motion.js"></script>
   <script type="importmap">
   { "imports": {
       "three": "../app/vendor/three/build/three.module.js",
@@ -14,11 +29,26 @@
 </head>
 <body>
   <header>
-    <div class="brand">Feel Slicer <span>for A1 · 웹 미리보기</span></div>
+    <div class="brand"><i class="app-ic" aria-hidden="true"></i>Feel Slicer <span>for A1 · 웹 미리보기</span></div>
     <div class="head-actions">
-      <button id="undoBtn" class="btn icon" title="되돌리기 (Ctrl+Z)" disabled>↶ 되돌리기</button>
-      <button id="redoBtn" class="btn icon" title="다시 실행 (Ctrl+Y)" disabled>↷ 다시</button>
-      <label class="btn ghost" for="file">모델 열기</label>
+      <div class="ui-switch" role="group" aria-label="UI 모드" title="화면 모양(UI) 바꾸기 · 기능은 같아요">
+        <span class="uis-label">UI</span>
+        <button data-ui="apple">iOS</button>
+        <button data-ui="retro">Classic</button>
+        <button data-ui="cyber">Cyber</button>
+      </div>
+      <div class="cy-colors" role="group" aria-label="네온 색" title="네온 색 고르기">
+        <button data-cy="orange" title="주황"></button>
+        <button data-cy="red" title="빨강"></button>
+        <button data-cy="green" title="초록"></button>
+        <button data-cy="blue" title="파랑"></button>
+        <button data-cy="purple" title="보라"></button>
+      </div>
+      <div class="hb-group">
+        <button id="undoBtn" class="btn icon" title="되돌리기 (Ctrl+Z)" disabled><i data-ic="undo"></i><span class="lbl">되돌리기</span></button>
+        <button id="redoBtn" class="btn icon" title="다시 실행 (Ctrl+Y)" disabled><i data-ic="redo"></i><span class="lbl">다시</span></button>
+      </div>
+      <label class="btn ghost" for="file"><i data-ic="folder"></i>모델 열기</label>
     </div>
     <input id="file" type="file" accept=".3dm,.stl,.obj,.3mf" hidden>
   </header>
@@ -26,9 +56,9 @@
   <main>
     <section id="view">
       <div class="tabs">
-        <button id="tabModel" data-mode="model" class="on">모델</button>
-        <button id="tabPreview" data-mode="preview" class="waiting">슬라이스 미리보기</button>
-        <button id="tabCompare" data-mode="compare" class="waiting">A vs B 비교</button>
+        <button id="tabModel" data-mode="model" class="on"><i data-ic="cube"></i>모델</button>
+        <button id="tabPreview" data-mode="preview" class="waiting"><i data-ic="layers"></i>슬라이스 미리보기</button>
+        <button id="tabCompare" data-mode="compare" class="waiting"><i data-ic="split"></i>A vs B 비교</button>
       </div>
 
       <!-- 비교 모드: 가운데 구분선과 선수 카드 -->
@@ -92,29 +122,31 @@
       <div id="busyB" class="busy slot-b" hidden><span class="spin"></span><span class="tag">B</span>미리보기 계산 중…</div>
 
       <div id="drop" class="drop">
-        <div>
-          <b>.3dm · .stl · .obj · .3mf</b><br>
-          파일을 여기로 끌어다 놓거나 [모델 열기]를 누르세요
+        <div class="drop-card">
+          <span class="drop-ic"><i data-ic="tray"></i></span>
+          <b class="drop-title">모델 파일을 여기로 끌어다 놓으세요</b>
+          <span class="drop-sub">또는 오른쪽 위 [모델 열기]</span>
+          <span class="drop-fmt"><em>.3dm</em><em>.stl</em><em>.obj</em><em>.3mf</em></span>
         </div>
       </div>
       <div id="modelInfo" class="model-info" hidden></div>
 
       <!-- 모델 탭: 선택한 모델 옮기기 / 돌리기 / 크기 -->
       <div id="toolbar" class="toolbar" hidden>
-        <div class="tb-group">
-          <button data-tool="translate" class="on" title="이동 (G)">✥ 이동</button>
-          <button data-tool="rotate" title="회전 (R) · 15° 단위">⟳ 회전</button>
+        <div class="tb-group tb-tools">
+          <button data-tool="translate" class="on" title="이동 (G)"><i data-ic="move"></i><span class="tb-t">이동</span></button>
+          <button data-tool="rotate" title="회전 (R) · 15° 단위"><i data-ic="rotate"></i><span class="tb-t">회전</span></button>
         </div>
-        <div class="tb-group" title="버튼 한 번에 90°">
-          <span class="tb-label">90° 돌리기</span>
-          <button data-rot="x">X</button>
-          <button data-rot="y">Y</button>
-          <button data-rot="z">Z</button>
+        <div class="tb-group tb-rot" title="버튼 한 번에 90°">
+          <span class="tb-label"><i data-ic="rot90"></i><span class="tb-t">90° 돌리기</span></span>
+          <button data-rot="x" class="ax-btn x">X</button>
+          <button data-rot="y" class="ax-btn y">Y</button>
+          <button data-rot="z" class="ax-btn z">Z</button>
         </div>
-        <div class="tb-group">
-          <span class="tb-label">크기</span>
-          <input id="scalePct" type="number" min="1" max="1000" step="5" value="100"><span class="tb-label">%</span>
-          <button id="sizeBtn" title="가로·세로·높이를 숫자로 정확히 맞추기">📏 정밀 크기</button>
+        <div class="tb-group tb-size">
+          <span class="tb-label tb-size-lbl">크기</span>
+          <span class="tb-field"><input id="scalePct" type="number" min="1" max="1000" step="5" value="100"><span class="tb-label">%</span></span>
+          <button id="sizeBtn" title="가로·세로·높이를 숫자로 정확히 맞추기"><i data-ic="ruler"></i><span class="tb-t">정밀 크기</span></button>
         </div>
 
         <!-- 정밀 크기: 가로·세로·높이를 cm/mm로 -->
@@ -125,7 +157,7 @@
               <button data-u="10" class="on">cm</button>
               <button data-u="1">mm</button>
             </div>
-            <button id="sizeClose" class="sp-close" title="닫기">✕</button>
+            <button id="sizeClose" class="sp-close" title="닫기"><i data-ic="xmark"></i></button>
           </div>
           <label class="sp-row"><span class="ax x">가로 X</span><input id="sizeX" type="number" step="0.1" min="0.01"><em class="u">cm</em></label>
           <label class="sp-row"><span class="ax y">세로 Y</span><input id="sizeY" type="number" step="0.1" min="0.01"><em class="u">cm</em></label>
@@ -137,9 +169,9 @@
           <div class="sp-hint">숫자를 입력하고 <b>Enter</b> · A1 최대 25.6 × 25.6 × 25.6 cm</div>
         </div>
         <div class="tb-group">
-          <button id="centerBtn" title="베드 가운데로">가운데로</button>
-          <button id="resetBtn" title="위치·방향·크기 처음대로">초기화</button>
-          <button id="fitBtn" title="모델이 화면에 다 보이게">화면 맞춤</button>
+          <button id="centerBtn" title="베드 가운데로"><i data-ic="target"></i><span class="tb-t">가운데로</span></button>
+          <button id="resetBtn" title="위치·방향·크기 처음대로"><i data-ic="reset"></i><span class="tb-t">초기화</span></button>
+          <button id="fitBtn" title="모델이 화면에 다 보이게"><i data-ic="fit"></i><span class="tb-t">화면 맞춤</span></button>
         </div>
         <div class="tb-hint">모델을 클릭하면 선택 · 화살표를 끌어 이동 · Esc 선택 해제</div>
       </div>
@@ -296,6 +328,8 @@
   </main>
 
   <script type="module" src="app.js"></script>
+  <!-- Cyber 모드 전용: 모델·미리보기·비교가 나타날 때 네온 나노 입자 생성 효과 -->
+  <script type="module" src="../app/cyber-fx.js"></script>
   <script>
     // index.html을 파일로 직접 열면(서버 없이) 아무것도 작동하지 않음 → 안내
     if (location.protocol === "file:") {

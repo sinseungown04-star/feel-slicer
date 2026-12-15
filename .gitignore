@@ -6,3 +6,5 @@ jobs/
 Thumbs.db
 desktop.ini
 .DS_Store
+# Built by launcher/build.bat
+Feel Slicer.exe

@@ -15,6 +15,6 @@ GitHub Pages를 켜면(Settings → Pages → Branch `main`, 폴더 `/ (root)`) 
 (GitHub Pages는 무료 계정에서는 공개 저장소에서만 쓸 수 있습니다.)
 
 ## 구조
-- 화면 코드는 PC 버전(`app/`)을 복사해 서버 호출 부분만 바꾼 것입니다 (2026-12-06 새 디자인으로 다시 맞춤). 프로필은 `../profiles/`에서 읽습니다.
+- 화면 코드는 PC 버전(`app/`)을 복사해 서버 호출 부분만 바꾼 것입니다 (2026-12-15 새 UI로 다시 맞춤: iOS / Classic / Cyber 테마와 시작 화면은 `../app/`의 파일을 그대로 같이 씁니다). 프로필은 `../profiles/`에서 읽습니다.
 - 로컬 점검: `dev-tools\serve-static.ps1` (http://localhost:8130/web/) + `run-ui-test.ps1 -Port 8130 -Harness harness-web.html` three.js·rhino3dm은 `../app/vendor/`를 같이 씁니다.
 - 다각형 계산에 clipper-lib 6.4.2(Boost Software License)를 jsDelivr CDN에서 불러옵니다.
